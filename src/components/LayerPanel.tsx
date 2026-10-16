@@ -182,7 +182,7 @@ function ToggleSwitch({ active }: { active: boolean }) {
         style={{
           background: active ? 'rgba(255,255,255,0.2)' : 'transparent',
           border: active ? '1px solid rgba(255,255,255,0.35)' : '1px solid rgba(255,255,255,0.12)',
-          boxShadow: active ? '0 0 8px rgba(255,255,255,0.1)' : 'none',
+          boxShadow: 'none',
         }}
       />
       <motion.div
@@ -191,7 +191,7 @@ function ToggleSwitch({ active }: { active: boolean }) {
           width: 10,
           height: 10,
           background: active ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.2)',
-          boxShadow: active ? '0 0 6px rgba(255,255,255,0.4)' : 'none',
+          boxShadow: 'none',
         }}
         animate={{ left: active ? 16 : 2 }}
         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
@@ -235,7 +235,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
     setActiveLayers((prev: any) => ({ ...prev, [key]: !prev[key] }));
   };
   const terrainDetails = activeLayers.terrain_elevation ? (
-    <div className="mt-2 rounded-lg border border-white/10 bg-white/[0.03] p-2.5 text-[10px] text-white/60">
+    <div className="mt-2 rounded-[3px] border border-white/10 bg-white/[0.03] p-2.5 text-[10.5px] text-white/60">
       <p role="status">{terrainStatus === 'idle' ? `Terrain at zoom ${TERRAIN_MIN_ZOOM}+ · zoom in` : terrainStatus === 'waiting' ? 'Terrain starts when you stop moving' : terrainStatus === 'loading' ? 'Loading nearby terrain…' : terrainStatus === 'error' ? 'Terrain unavailable; the map is still usable.' : 'Terrain on'}</p>
       {terrainStatus === 'idle' && <button type="button" onClick={onTerrainFocus} className="mt-2 min-h-8 rounded border border-white/15 px-2 text-[var(--gold-primary)] hover:bg-white/10">Zoom to terrain</button>}
       {terrainStatus === 'error' && <button type="button" onClick={onTerrainRetry} className="mt-2 min-h-8 rounded border border-white/15 px-2 text-[var(--gold-primary)] hover:bg-white/10">Retry terrain</button>}
@@ -281,10 +281,10 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
   /* ── MOBILE ── */
   if (isMobile) {
     return (
-      <div className="flex flex-col gap-5 py-2">
+      <div className="excelsior-type flex flex-col gap-5 py-2">
         {visibleGroups.map((group) => (
           <div key={group.label} className="flex flex-col gap-2">
-            <div className="text-[10px] font-mono tracking-[0.2em] uppercase text-white/30 border-b border-white/[0.06] pb-1.5">
+            <div className="text-[9.5px] tracking-[0.16em] uppercase text-white/40 border-b border-white/[0.08] pb-1.5">
               {group.fullLabel}
             </div>
             <div className="flex flex-col gap-1">
@@ -302,12 +302,12 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                   >
                     {layer.parent && <SubLayerStem />}
                     <ToggleSwitch active={!!isLayerActive} />
-                    <span className={`text-[11px] font-mono uppercase tracking-wider flex-1 transition-colors ${isLayerActive ? 'text-white/80' : 'text-white/40'}`}>
+                    <span className={`text-[13px] leading-[1.3] tracking-[0.005em] flex-1 transition-colors ${isLayerActive ? 'text-white/90' : 'text-white/50'}`}>
                       {layer.label}
-                      {layer.description && <span className="block mt-0.5 text-[9px] normal-case tracking-normal text-white/35">{layer.description}</span>}
+                      {layer.description && <span className="block mt-0.5 text-[10.5px] tracking-normal text-white/40">{layer.description}</span>}
                     </span>
                     {count !== null && (
-                      <span className="text-[10px] font-mono tabular-nums text-white/25">
+                      <span className="text-[11px] tabular-nums text-white/30">
                         {count.toLocaleString()}
                       </span>
                     )}
@@ -321,14 +321,14 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
 
         {/* MOBILE STYLE STUDIO */}
         <div className="flex items-center justify-between mt-2 pt-3 border-t border-white/[0.06] px-1">
-          <span className="text-[10px] font-mono tracking-[0.2em] text-white/25 uppercase">Style Studio</span>
+          <span className="text-[9.5px] tracking-[0.16em] text-white/40 uppercase">Style Studio</span>
           <button
             onClick={() => setStudioOpen(o => !o)}
             aria-pressed={studioOpen}
             className="w-8 h-8 rounded-full flex items-center justify-center transition-all"
             style={{
               background: studioOpen ? 'var(--hover-accent)' : 'transparent',
-              boxShadow: studioOpen ? '0 0 12px var(--gold-glow)' : 'none',
+              boxShadow: 'none',
             }}
           >
             <SlidersHorizontal className="w-4 h-4" style={{ color: studioOpen ? 'var(--gold-primary)' : 'rgba(255,255,255,0.25)' }} />
@@ -341,13 +341,13 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
         {/* MOBILE GHOST TOGGLE */}
         {setTheme && (
           <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] px-1">
-            <span className="text-[10px] font-mono tracking-[0.2em] text-white/25 uppercase">Ghost Protocol</span>
+            <span className="text-[9.5px] tracking-[0.16em] text-white/40 uppercase">Ghost Protocol</span>
             <button
               onClick={() => setTheme(theme === 'core' ? 'ghost' : 'core')}
               className="w-8 h-8 rounded-full flex items-center justify-center transition-all"
               style={{
                 background: theme === 'ghost' ? 'rgba(179, 136, 255, 0.15)' : 'transparent',
-                boxShadow: theme === 'ghost' ? '0 0 12px rgba(179, 136, 255, 0.3)' : 'none',
+                boxShadow: 'none',
               }}
             >
               <Ghost className="w-4 h-4" style={{ color: theme === 'ghost' ? '#B388FF' : 'rgba(255,255,255,0.25)' }} />
@@ -369,6 +369,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
         background: 'rgba(0,0,0,0.15)',
         backdropFilter: 'blur(24px) saturate(1.2)',
         WebkitBackdropFilter: 'blur(24px) saturate(1.2)',
+        borderRight: '1px solid rgba(255,255,255,0.06)',
       }}
     >
       <div className="flex-1 flex flex-col items-center gap-1">
@@ -399,11 +400,11 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                 aria-expanded={isOpen}
                 aria-label={`${group.fullLabel}${activeCount ? ` — ${activeCount} active` : ''}`}
                 title={group.fullLabel}
-                className="relative w-10 h-10 flex items-center justify-center cursor-pointer rounded-lg transition-all duration-300 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+                className="relative w-10 h-10 flex items-center justify-center cursor-pointer rounded-[3px] transition-all duration-300 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
                 style={{
                   background: isPinned
-                    ? 'rgba(255,255,255,0.10)'
-                    : isHovered ? 'rgba(255,255,255,0.05)' : 'transparent',
+                    ? 'rgba(255,255,255,0.08)'
+                    : isHovered ? 'rgba(255,255,255,0.04)' : 'transparent',
                 }}
               >
                 <Icon
@@ -412,28 +413,16 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                     width: 16,
                     height: 16,
                     color: groupActive
-                      ? 'rgba(255,255,255,0.75)'
+                      ? 'rgba(255,255,255,0.92)'
                       : isOpen
-                        ? 'rgba(255,255,255,0.45)'
-                        : 'rgba(255,255,255,0.22)',
-                    filter: groupActive ? 'drop-shadow(0 0 4px rgba(255,255,255,0.3))' : 'none',
+                        ? 'rgba(255,255,255,0.6)'
+                        : 'rgba(255,255,255,0.3)',
+                    strokeWidth: 1.5,
                   }}
                 />
-
-                {/* How many layers in this group are live. Without it the rail
-                    gives no reading at all until each icon is hovered in turn. */}
-                {activeCount > 0 && (
-                  <span
-                    className="absolute top-1 right-1 min-w-[13px] h-[13px] px-[3px] rounded-full flex items-center justify-center text-[9px] font-mono tabular-nums leading-none"
-                    style={{
-                      background: 'rgba(0,229,255,0.9)',
-                      color: '#000000',
-                      boxShadow: '0 0 6px rgba(0,229,255,0.5)',
-                    }}
-                  >
-                    {activeCount}
-                  </span>
-                )}
+                {/* Excelsior: no count badge on the rail. A group with live layers
+                    reads by its brighter icon; the count stays in the label above
+                    for screen readers, and in the flyout. */}
               </button>
 
               {/* Flyout (LEFT side) */}
@@ -444,32 +433,32 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                     animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
                     exit={{ opacity: 0, x: -4, filter: 'blur(2px)' }}
                     transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className="absolute left-[52px] top-1/2 -translate-y-1/2 min-w-[220px] rounded-xl p-3 z-[100] pointer-events-auto"
+                    className="excelsior-type absolute left-[52px] top-1/2 -translate-y-1/2 min-w-[232px] rounded-[3px] px-3.5 pt-3 pb-2.5 z-[100] pointer-events-auto"
                     style={{
-                      background: 'rgba(0,0,0,0.6)',
-                      backdropFilter: 'blur(40px) saturate(1.5)',
-                      WebkitBackdropFilter: 'blur(40px) saturate(1.5)',
-                      border: '1px solid rgba(255,255,255,0.06)',
-                      boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                      background: 'rgba(0,0,0,0.86)',
+                      backdropFilter: 'blur(24px)',
+                      WebkitBackdropFilter: 'blur(24px)',
+                      border: '1px solid rgba(255,255,255,0.10)',
+                      boxShadow: 'none',
                     }}
                   >
-                    <div className="flex items-center gap-2 mb-2.5 pb-1.5 border-b border-white/[0.04]">
-                      <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-white/35 flex-1">
+                    <div className="flex items-center gap-2 mb-2 pb-2 border-b border-white/[0.08]">
+                      <span className="text-[9px] tracking-[0.16em] uppercase text-white/45 flex-1">
                         {group.fullLabel}
                       </span>
                       {/* Switching eight satellite layers one at a time is the
                           kind of thing that makes a panel feel unfinished. */}
                       <button
                         onClick={(e) => { e.stopPropagation(); toggleGroup(group.layers); }}
-                        className="px-1.5 py-0.5 rounded text-[10px] font-mono tracking-wider text-white/40 hover:text-white hover:bg-white/10 transition-colors"
+                        className="px-1.5 py-0.5 rounded-[2px] text-[9px] tracking-[0.16em] uppercase text-white/45 hover:text-white hover:bg-white/10 transition-colors"
                       >
-                        {activeCount > 0 ? 'NONE' : 'ALL'}
+                        {activeCount > 0 ? 'None' : 'All'}
                       </button>
                       {isPinned && (
                         <button
                           onClick={(e) => { e.stopPropagation(); setPinnedGroup(null); }}
                           aria-label="Close"
-                          className="px-1.5 py-0.5 rounded text-[10px] font-mono text-white/40 hover:text-white hover:bg-white/10 transition-colors"
+                          className="px-1.5 py-0.5 rounded-[2px] text-[10px] text-white/45 hover:text-white hover:bg-white/10 transition-colors"
                         >
                           ✕
                         </button>
@@ -488,16 +477,16 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                             aria-pressed={!!isLayerActive}
                             aria-label={layer.label}
                             title={dormant ? 'Turn the layer above on to use this' : undefined}
-                            className={`relative w-full flex items-center gap-3 py-1.5 rounded-md hover:bg-white/[0.05] transition-colors cursor-pointer text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 ${layer.parent ? 'pl-[22px] pr-1' : 'px-1'} ${dormant ? 'opacity-40' : ''}`}
+                            className={`relative w-full flex items-center gap-3 py-[7px] rounded-[2px] hover:bg-white/[0.04] transition-colors cursor-pointer text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 ${layer.parent ? 'pl-[22px] pr-1' : 'px-1'} ${dormant ? 'opacity-40' : ''}`}
                           >
                             {layer.parent && <SubLayerStem />}
                             <ToggleSwitch active={!!isLayerActive} />
-                            <span className={`text-[11px] font-mono uppercase tracking-wider flex-1 transition-colors duration-200 ${isLayerActive ? 'text-white/70' : 'text-white/35'}`}>
+                            <span className={`text-[12.5px] leading-[1.3] tracking-[0.005em] flex-1 transition-colors duration-200 ${isLayerActive ? 'text-white/90' : 'text-white/50'}`}>
                               {layer.label}
-                              {layer.description && <span className="block mt-0.5 text-[9px] normal-case tracking-normal text-white/35">{layer.description}</span>}
+                              {layer.description && <span className="block mt-0.5 text-[10px] tracking-normal text-white/40">{layer.description}</span>}
                             </span>
                             {count !== null && (
-                              <span className={`text-[10px] font-mono tabular-nums transition-colors ${isLayerActive ? 'text-white/45' : 'text-white/20'}`}>
+                              <span className={`text-[10.5px] tabular-nums transition-colors ${isLayerActive ? 'text-white/50' : 'text-white/25'}`}>
                                 {count.toLocaleString()}
                               </span>
                             )}
@@ -521,7 +510,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
       <button
         onClick={() => setStudioOpen(o => !o)}
         aria-pressed={studioOpen}
-        className="w-10 h-10 flex items-center justify-center rounded-lg transition-all duration-500 cursor-pointer"
+        className="w-10 h-10 flex items-center justify-center rounded-[3px] transition-all duration-500 cursor-pointer"
         style={{ background: studioOpen ? 'var(--hover-accent)' : 'transparent' }}
         title="Style Studio"
       >
@@ -531,7 +520,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
             width: 15,
             height: 15,
             color: studioOpen ? 'var(--gold-primary)' : 'rgba(255,255,255,0.15)',
-            filter: studioOpen ? 'drop-shadow(0 0 6px var(--gold-glow))' : 'none',
+            filter: 'none',
           }}
         />
       </button>
@@ -543,7 +532,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
       {setTheme && (
         <button
           onClick={() => setTheme(theme === 'core' ? 'ghost' : 'core')}
-          className="w-10 h-10 flex items-center justify-center rounded-lg transition-all duration-500 cursor-pointer"
+          className="w-10 h-10 flex items-center justify-center rounded-[3px] transition-all duration-500 cursor-pointer"
           style={{
             background: theme === 'ghost' ? 'rgba(179, 136, 255, 0.1)' : 'transparent',
           }}
@@ -555,7 +544,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
               width: 15,
               height: 15,
               color: theme === 'ghost' ? '#B388FF' : 'rgba(255,255,255,0.15)',
-              filter: theme === 'ghost' ? 'drop-shadow(0 0 6px rgba(179, 136, 255, 0.5))' : 'none',
+              filter: 'none',
             }}
           />
         </button>

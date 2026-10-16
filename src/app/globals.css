@@ -2504,3 +2504,23 @@ input[type="range"]::-moz-range-thumb {
 }
 .ex-crest.lg{ width:120px; }                        /* splash / about */
 .ex-word{ font-weight:600; letter-spacing:.16em; }  /* optional wordmark beside the crest */
+
+/* ═══════════════════════════════════════════════════════════════
+   EXCELSIOR TYPE — the website's face, for the left-hand column
+   Century Gothic where it is installed; otherwise Questrial (SIL OFL 1.1,
+   public/fonts/excelsior-sans-OFL.txt), served from this site. One regular
+   cut answers for every weight, so nothing in the column renders bold.
+   ═══════════════════════════════════════════════════════════════ */
+@font-face {
+  font-family: 'Excelsior Sans';
+  src: local('Century Gothic'), local('CenturyGothic'), url('/fonts/excelsior-sans.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root { --font-excelsior: 'Excelsior Sans', 'Century Gothic', CenturyGothic, 'Avenir Next', Avenir, sans-serif; }
+.excelsior-type, .excelsior-type * {
+  font-family: var(--font-excelsior);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+}
