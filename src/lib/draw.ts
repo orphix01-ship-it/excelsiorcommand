@@ -51,8 +51,8 @@ export interface DrawResult {
 }
 
 const PALETTE = [
-  '#00E5FF', '#FF3D57', '#FFFFFF', '#00E676', '#E040FB',
-  '#FF9800', '#29B6F6', '#AB47BC', '#26A69A', '#EC407A',
+  '#5FC6D8', '#F56560', '#FFFFFF', '#46C98A', '#A892E8',
+  '#EC8540', '#3D9BFF', '#C7B9F2', '#8ED9B3', '#D98BB0',
 ];
 
 export function nextColor(existing: { color: string }[]): string {

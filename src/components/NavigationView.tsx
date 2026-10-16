@@ -171,7 +171,7 @@ export default function NavigationView({
         className="glass-panel overflow-hidden !border-[var(--border-active)]"
         style={{ boxShadow: '0 18px 56px rgba(0,0,0,0.75)' }}
       >
-        <div className={`px-4 py-3 flex items-center gap-4 ${arrived ? 'bg-[rgba(0,230,118,0.10)]' : 'bg-[rgba(66,133,244,0.10)]'}`}>
+        <div className={`px-4 py-3 flex items-center gap-4 ${arrived ? 'bg-[rgba(70,201,138,0.10)]' : 'bg-[rgba(61,155,255,0.10)]'}`}>
           {arrived
             ? <Flag className="w-8 h-8 text-[var(--alert-green)] flex-shrink-0" />
             : <ManeuverIcon type={step?.type ?? 'straight'} />}
@@ -195,7 +195,7 @@ export default function NavigationView({
                 onClick={onRecenter}
                 title="Recenter on me and resume follow"
                 aria-label="Recenter on me and resume follow"
-                className="p-1.5 rounded-md text-[#4285F4] bg-[rgba(66,133,244,0.14)] hover:bg-[rgba(66,133,244,0.24)] transition-colors animate-pulse"
+                className="p-1.5 rounded-md text-[#3D9BFF] bg-[rgba(61,155,255,0.14)] hover:bg-[rgba(61,155,255,0.24)] transition-colors animate-pulse"
               >
                 <LocateFixed className="w-4 h-4" />
               </button>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildCss, buildVars, DEFAULTS, sanitize, type StyleSettings } from './style-tokens';
+import { buildCss, buildVars, DEFAULTS, migrateSaved, sanitize, type StyleSettings } from './style-tokens';
 import { MAP_DEFAULTS, MAP_PALETTE_KEYS, MAP_VARS } from './map-palette';
 
 const settings = (o: Partial<StyleSettings> = {}): StyleSettings => ({ ...DEFAULTS, ...o });
@@ -228,5 +228,31 @@ describe('screen overlays', () => {
     const out = sanitize({ vignette: 12, grain: -3 }, DEFAULTS);
     expect(out.vignette).toBe(1);
     expect(out.grain).toBe(0);
+  });
+});
+
+describe('migrateSaved', () => {
+  it('drops what the previous look seeded, so the current theme shows through', () => {
+    const old = { accent2: '#00E5FF', textMuted: '#5c5a54', glow: 0.3, fontUi: "'Inter', -apple-system, sans-serif", map: { satEarth: '#90ee90', satOther: '#00e5ff', cctv: '#00e676' } };
+    const s = sanitize(migrateSaved(old), DEFAULTS);
+    expect(s.accent2).toBe(DEFAULTS.accent2);
+    expect(s.textMuted).toBe(DEFAULTS.textMuted);
+    expect(s.glow).toBe(DEFAULTS.glow);
+    expect(s.fontUi).toBe(DEFAULTS.fontUi);
+    expect(s.map).toEqual(DEFAULTS.map);
+  });
+
+  it('keeps every choice someone actually made', () => {
+    const mine = { accent: '#ff00aa', textMuted: '#123456', glow: 0.5, map: { satEarth: '#abcdef' } };
+    const s = sanitize(migrateSaved(mine), DEFAULTS);
+    expect(s.accent).toBe('#ff00aa');
+    expect(s.textMuted).toBe('#123456');
+    expect(s.glow).toBe(0.5);
+    expect(s.map.satEarth).toBe('#abcdef');
+  });
+
+  it('survives junk', () => {
+    expect(() => migrateSaved(null)).not.toThrow();
+    expect(() => migrateSaved({ map: 'x' })).not.toThrow();
   });
 });

@@ -26,7 +26,7 @@ import { LatticeAdapter } from './LatticeAdapter';
 function translateFlights(flights: any[], subtype: string): PolybolosEntity[] {
   if (!flights?.length) return [];
   const colorMap: Record<string, string> = {
-    commercial: '#00E5FF', private: '#00E676', jets: '#FF69B4', military: '#FF3D3D',
+    commercial: '#5FC6D8', private: '#46C98A', jets: '#D98BB0', military: '#F56560',
   };
   const threatMap: Record<string, ThreatLevel> = {
     commercial: ThreatLevel.NONE, private: ThreatLevel.NONE,
@@ -43,7 +43,7 @@ function translateFlights(flights: any[], subtype: string): PolybolosEntity[] {
     source: { provider: 'osiris', feed: `flights-${subtype}`, originalId: f.icao24, confidence: 0.9 },
     timestamp: new Date().toISOString(),
     properties: { model: f.model, registration: f.registration, icao24: f.icao24, subtype },
-    display: { color: colorMap[subtype] || '#00E5FF', icon: `plane-${subtype === 'military' ? 'red' : 'cyan'}`, layerType: 'symbol' as const },
+    display: { color: colorMap[subtype] || '#5FC6D8', icon: `plane-${subtype === 'military' ? 'red' : 'cyan'}`, layerType: 'symbol' as const },
   }));
 }
 
@@ -61,7 +61,7 @@ function translateMaritime(ships: any[]): PolybolosEntity[] {
     timestamp: new Date().toISOString(),
     properties: { type: s.type, destination: s.destination, flag: s.flag, mmsi: s.mmsi },
     display: {
-      color: s.type === 'military' ? '#FF1744' : s.type === 'tanker' ? '#FF9500' : '#00BCD4',
+      color: s.type === 'military' ? '#F56560' : s.type === 'tanker' ? '#EC8540' : '#5FC6D8',
       icon: 'dot-orange', layerType: 'circle' as const,
     },
   }));
@@ -80,7 +80,7 @@ function translateEarthquakes(events: any[]): PolybolosEntity[] {
     source: { provider: 'osiris', feed: 'usgs-earthquakes', originalId: eq.id, confidence: 0.99 },
     timestamp: new Date().toISOString(),
     properties: { magnitude: eq.magnitude, depth: eq.depth, place: eq.place },
-    display: { color: eq.magnitude >= 6 ? '#FF1744' : '#FF9500', icon: 'dot-red', layerType: 'circle' as const, glow: eq.magnitude >= 5 },
+    display: { color: eq.magnitude >= 6 ? '#F56560' : '#EC8540', icon: 'dot-red', layerType: 'circle' as const, glow: eq.magnitude >= 5 },
   }));
 }
 
@@ -114,7 +114,7 @@ function translateFires(fires: any[]): PolybolosEntity[] {
     source: { provider: 'osiris', feed: 'nasa-firms', confidence: 0.9 },
     timestamp: new Date().toISOString(),
     properties: { brightness: f.brightness },
-    display: { color: '#FF6B00', icon: 'dot-fire', layerType: 'circle' as const },
+    display: { color: '#EC8540', icon: 'dot-fire', layerType: 'circle' as const },
   }));
 }
 
@@ -131,7 +131,7 @@ function translateCCTV(cameras: any[]): PolybolosEntity[] {
     source: { provider: 'osiris', feed: 'cctv-network', originalId: c.id, confidence: 1.0 },
     timestamp: new Date().toISOString(),
     properties: { city: c.city, country: c.country, source: c.source, feed_url: c.feed_url, stream_url: c.stream_url },
-    display: { color: '#39FF14', icon: 'dot-cctv', layerType: 'circle' as const },
+    display: { color: '#46C98A', icon: 'dot-cctv', layerType: 'circle' as const },
   }));
 }
 
@@ -149,7 +149,7 @@ function translateRadiation(stations: any[]): PolybolosEntity[] {
     timestamp: new Date().toISOString(),
     properties: { reading: r.reading, status: r.status, network: r.network, city: r.city, country: r.country },
     display: {
-      color: r.status === 'DANGER' ? '#FF1744' : r.status === 'WARNING' ? '#FF9500' : '#AB47BC',
+      color: r.status === 'DANGER' ? '#F56560' : r.status === 'WARNING' ? '#EC8540' : '#A892E8',
       icon: 'dot-red', layerType: 'circle' as const, glow: r.status === 'DANGER',
     },
   }));

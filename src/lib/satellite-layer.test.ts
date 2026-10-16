@@ -50,10 +50,10 @@ describe('parseColor', () => {
   });
 
   it('falls back rather than producing NaN, which would blank the point', () => {
-    expect(parseColor(undefined)).toBe(0x00e5ff);
-    expect(parseColor('')).toBe(0x00e5ff);
-    expect(parseColor('red')).toBe(0x00e5ff);
-    expect(parseColor('#ff')).toBe(0x00e5ff);
+    expect(parseColor(undefined)).toBe(0x5fc6d8);
+    expect(parseColor('')).toBe(0x5fc6d8);
+    expect(parseColor('red')).toBe(0x5fc6d8);
+    expect(parseColor('#ff')).toBe(0x5fc6d8);
   });
 });
 

@@ -28,7 +28,7 @@ describe('satColorFor', () => {
   });
 
   it('ignores the case the default is written in', () => {
-    expect(satColorFor('military', '#abcdef', palette({ satMilitary: '#FF3D3D' }))).toBe('#abcdef');
+    expect(satColorFor('military', '#abcdef', palette({ satMilitary: '#F56560' }))).toBe('#abcdef');
   });
 
   it('files an unknown or missing category under other', () => {

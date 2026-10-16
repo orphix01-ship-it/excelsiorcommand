@@ -71,7 +71,7 @@ function getResultIcon(type: string, category: string) {
     return <Globe2 className="w-3 h-3 text-[var(--gold-primary)] flex-shrink-0" />;
   }
   if (['city', 'town', 'village', 'municipality'].includes(type)) {
-    return <Landmark className="w-3 h-3 text-[#FF9500] flex-shrink-0" />;
+    return <Landmark className="w-3 h-3 text-[#EC8540] flex-shrink-0" />;
   }
   return <MapPin className="w-3 h-3 text-[var(--gold-primary)] flex-shrink-0" />;
 }

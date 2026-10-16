@@ -65,8 +65,8 @@ export function calculatePerimeter(coords: number[][]): number {
 }
 
 const POLYGON_COLORS = [
-  '#00E5FF', '#FF3D57', '#FFFFFF', '#00E676', '#E040FB',
-  '#FF6D00', '#40C4FF', '#69F0AE', '#FFAB40', '#7C4DFF',
+  '#5FC6D8', '#F56560', '#FFFFFF', '#46C98A', '#A892E8',
+  '#EC8540', '#3D9BFF', '#8ED9B3', '#E8AD48', '#C7B9F2',
 ];
 
 export function getNextColor(existing: DrawnShape[]): string {
@@ -164,7 +164,7 @@ export default function DrawingToolbar({
           boxShadow: flash 
             ? '0 0 20px #00E67666, 0 25px 50px -12px rgba(0,0,0,0.5)' 
             : '0 25px 50px -12px rgba(0,0,0,0.25)',
-          borderColor: flash ? 'var(--alert-green, #00E676)' : 'rgba(255, 255, 255, 0.06)'
+          borderColor: flash ? 'var(--alert-green, #46C98A)' : 'rgba(255, 255, 255, 0.06)'
         }}
       >
         {/* Header */}
@@ -335,7 +335,7 @@ export default function DrawingToolbar({
                       <button onClick={(e) => { e.stopPropagation(); handleCopy(polygon); }} className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition" title="Copy GeoJSON">
                         {copied === polygon.id ? <Check className="w-3 h-3 text-[var(--alert-green)]" /> : <Copy className="w-3 h-3" />}
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); onDeletePolygon(polygon.id); }} className="p-1.5 rounded bg-[#FF3D57]/10 hover:bg-[#FF3D57]/20 text-[#FF3D57]/60 hover:text-[#FF3D57] transition" title="Delete">
+                      <button onClick={(e) => { e.stopPropagation(); onDeletePolygon(polygon.id); }} className="p-1.5 rounded bg-[#F56560]/10 hover:bg-[#F56560]/20 text-[#F56560]/60 hover:text-[#F56560] transition" title="Delete">
                         <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
@@ -458,7 +458,7 @@ export default function DrawingToolbar({
                 <div key={ev.id} className="flex items-center gap-2 px-3 py-1 hover:bg-white/[0.03]">
                   {ev.kind === 'enter'
                     ? <LogIn className="w-2.5 h-2.5 text-[var(--alert-green)] flex-shrink-0" />
-                    : <LogOut className="w-2.5 h-2.5 text-[#FF3D57] flex-shrink-0" />}
+                    : <LogOut className="w-2.5 h-2.5 text-[#F56560] flex-shrink-0" />}
                   <span className="text-[10px] font-mono text-white/80 truncate flex-1">{ev.label}</span>
                   <span className="text-[10px] font-mono truncate" style={{ color: ev.color }}>{ev.layerLabel}</span>
                   <span className="text-[10px] font-mono text-white/30 tabular-nums flex-shrink-0">{watchAgo(ev.at)}</span>
@@ -480,7 +480,7 @@ export default function DrawingToolbar({
             </button>
             <button 
               onClick={onClearAll} 
-              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-[10px] font-mono tracking-widest bg-[#FF3D57]/10 border border-[#FF3D57]/20 text-[#FF3D57]/60 hover:text-[#FF3D57] hover:bg-[#FF3D57]/20 transition"
+              className="flex items-center justify-center gap-1.5 px-3 py-2 rounded text-[10px] font-mono tracking-widest bg-[#F56560]/10 border border-[#F56560]/20 text-[#F56560]/60 hover:text-[#F56560] hover:bg-[#F56560]/20 transition"
             >
               <Trash2 className="w-3 h-3" />
               CLEAR

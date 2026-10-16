@@ -234,7 +234,7 @@ function KindIcon({ kind }: { kind?: string }) {
   if (kind === 'coordinate') return <MapPin className={`${cls} text-[var(--cyan-primary)]`} />;
   if (kind === 'current') return <LocateFixed className={`${cls} text-[var(--alert-green)]`} />;
   if (kind === 'country') return <Globe2 className={`${cls} text-[var(--gold-primary)]`} />;
-  if (kind === 'region' || kind === 'city') return <Landmark className={`${cls} text-[#FF9500]`} />;
+  if (kind === 'region' || kind === 'city') return <Landmark className={`${cls} text-[#EC8540]`} />;
   if (kind === 'street') return <Signpost className={`${cls} text-[var(--text-secondary)]`} />;
   if (kind === 'address') return <Home className={`${cls} text-[var(--text-secondary)]`} />;
   if (kind === 'poi') return <Building2 className={`${cls} text-[var(--cyan-primary)]`} />;
@@ -365,7 +365,7 @@ function PlaceInput({
           title="Use my location"
           aria-label="Use my location"
           className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded text-[var(--text-muted)]
-                     hover:text-[var(--alert-green)] hover:bg-[rgba(0,230,118,0.08)] transition-colors disabled:opacity-50"
+                     hover:text-[var(--alert-green)] hover:bg-[rgba(70,201,138,0.08)] transition-colors disabled:opacity-50"
         >
           <LocateFixed className={`w-3.5 h-3.5 ${locating ? 'animate-pulse text-[var(--alert-green)]' : ''}`} />
         </button>
@@ -381,7 +381,7 @@ function PlaceInput({
             <button
               onClick={() => choose({ label: 'Your location', lat: liveFix.lat, lng: liveFix.lng, kind: 'current', context: 'Live position' })}
               className="w-full text-left px-2.5 py-2 flex items-start gap-2 transition-colors
-                         border-b border-[var(--border-secondary)] hover:bg-[rgba(0,230,118,0.08)]"
+                         border-b border-[var(--border-secondary)] hover:bg-[rgba(70,201,138,0.08)]"
             >
               <KindIcon kind="current" />
               <span className="min-w-0">
@@ -652,7 +652,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
           title={tracking ? 'Stop live tracking' : 'Track my location live'}
           className={`p-1.5 rounded transition-colors ${
             tracking
-              ? 'text-[#4285F4] bg-[rgba(66,133,244,0.14)]'
+              ? 'text-[#3D9BFF] bg-[rgba(61,155,255,0.14)]'
               : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
           }`}
         >
@@ -691,7 +691,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
         <div className="flex flex-col items-center pt-3 pb-3" aria-hidden="true">
           <span
             className="w-2 h-2 rounded-full bg-[var(--alert-green)] flex-shrink-0"
-            style={{ boxShadow: '0 0 8px rgba(0,230,118,0.6)' }}
+            style={{ boxShadow: '0 0 8px rgba(70,201,138,0.6)' }}
           />
           <span className="flex-1 w-px my-1 bg-[repeating-linear-gradient(to_bottom,var(--text-muted)_0_2px,transparent_2px_5px)]" />
           {vias.map((_, i) => (
@@ -881,10 +881,10 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
         {!loading && route && (
           <>
             {guidance && (
-              <div className="px-3 py-2.5 border-b border-[var(--border-secondary)] bg-[rgba(66,133,244,0.07)]">
+              <div className="px-3 py-2.5 border-b border-[var(--border-secondary)] bg-[rgba(61,155,255,0.07)]">
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <Navigation className="w-2.5 h-2.5 text-[#4285F4]" />
-                  <span className="text-[9px] uppercase tracking-[0.15em] text-[#4285F4]">Next turn</span>
+                  <Navigation className="w-2.5 h-2.5 text-[#3D9BFF]" />
+                  <span className="text-[9px] uppercase tracking-[0.15em] text-[#3D9BFF]">Next turn</span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <span className="mt-0.5 flex-shrink-0"><StepIcon type={guidance.step.type} /></span>
@@ -942,7 +942,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
                   <svg viewBox="0 0 300 40" className="w-full h-10" preserveAspectRatio="none" aria-hidden="true">
                     <path
                       d={`${elevationPath(route.elevation, 300, 38)} L300,40 L0,40 Z`}
-                      fill="rgba(0,229,255,0.12)"
+                      fill="rgba(230,230,230,0.12)"
                     />
                     <path
                       d={elevationPath(route.elevation, 300, 38)}
@@ -957,9 +957,9 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
                 <button
                   onClick={() => onStartNavigation(route, to?.label || 'your destination')}
                   className="w-full mt-2.5 flex items-center justify-center gap-2 py-2 rounded-lg
-                             bg-[rgba(66,133,244,0.16)] border border-[rgba(66,133,244,0.45)]
+                             bg-[rgba(61,155,255,0.16)] border border-[rgba(61,155,255,0.45)]
                              text-[#7BAAF7] text-[12px] tracking-wide
-                             hover:bg-[rgba(66,133,244,0.24)] transition-colors"
+                             hover:bg-[rgba(61,155,255,0.24)] transition-colors"
                 >
                   <Play className="w-3.5 h-3.5" />
                   Start navigation

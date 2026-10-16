@@ -31,8 +31,8 @@ const INTRADAY: Record<Range, boolean> = {
   '1M': false, '6M': false, '1Y': false,
 };
 
-const UP = '#26A69A';
-const DOWN = '#D32F2F';
+const UP = '#46C98A';
+const DOWN = '#F56560';
 const GRID = 'rgba(255,255,255,0.04)';
 const AXIS = 'rgba(255,255,255,0.12)';
 
@@ -78,7 +78,7 @@ export default function MarketChart({ symbol, name, onClose, large = false }: Ma
       autoSize: true,
       layout: {
         background: { color: 'transparent' },
-        textColor: '#78909C',
+        textColor: '#8F8F8F',
         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
         fontSize: 9,
       },
@@ -160,7 +160,7 @@ export default function MarketChart({ symbol, name, onClose, large = false }: Ma
     volumeRef.current.setData(candles.map(c => ({
       time: c.time as UTCTimestamp,
       value: c.volume,
-      color: c.close >= c.open ? 'rgba(38,166,154,0.28)' : 'rgba(211,47,47,0.28)',
+      color: c.close >= c.open ? 'rgba(70,201,138,0.28)' : 'rgba(245,101,96,0.28)',
     })));
 
     chartRef.current?.timeScale().fitContent();

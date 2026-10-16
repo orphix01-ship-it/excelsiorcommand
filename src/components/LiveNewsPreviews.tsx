@@ -49,7 +49,7 @@ const GEOM: TileGeometry = { width: 208, imageHeight: 117, labelHeight: 20, gap:
 const TILE_H = tileHeight(GEOM);
 
 /** The live-news layer's colour, matching news-dots in OsirisMap. */
-const NEWS = '#EC407A';
+const NEWS = '#D98BB0';
 const news = (pct: number) => `color-mix(in srgb, ${NEWS} ${pct}%, transparent)`;
 
 export interface PreviewFeed {

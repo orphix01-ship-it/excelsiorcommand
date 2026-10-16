@@ -16,7 +16,7 @@ const circle = toShape(
 const report: AoiReport = {
   total: 2,
   groups: [{
-    key: 'military_flights', label: 'Military aircraft', color: '#FF3D3D', count: 2,
+    key: 'military_flights', label: 'Military aircraft', color: '#F56560', count: 2,
     items: [
       { id: 'a', label: 'RCH01', lat: 0.5, lng: 0.5, detail: 'C-17' },
       { id: 'b', label: 'BAD,"NAME"', lat: 0.25, lng: 0.25 },
@@ -118,7 +118,7 @@ describe('persistence', () => {
     }]);
     const [s] = deserializeShapes(raw);
     expect(s.areaKm2).toBe(0);
-    expect(s.color).toBe('#00E5FF');
+    expect(s.color).toBe('#5FC6D8');
     expect(Number.isFinite(s.createdAt)).toBe(true);
   });
 });

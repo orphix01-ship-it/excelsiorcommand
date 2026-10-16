@@ -284,7 +284,7 @@ function StyleStudio({ onClose, isMobile }: { onClose: () => void; isMobile?: bo
         isMobile ? 'fixed inset-x-3 bottom-3 top-20' : 'fixed left-[58px] bottom-6 w-[340px] max-h-[min(78vh,720px)]'
       }`}
       style={{
-        background: 'rgba(6, 4, 14, 0.96)',
+        background: 'rgba(0, 0, 0, 0.96)',
         backdropFilter: 'blur(28px) saturate(1.2)',
         WebkitBackdropFilter: 'blur(28px) saturate(1.2)',
       }}

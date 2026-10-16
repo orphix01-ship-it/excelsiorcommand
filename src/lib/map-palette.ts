@@ -44,25 +44,25 @@ export const MAP_VARS: Record<MapPaletteKey, string> = {
 };
 
 /**
- * The core theme's values, and the fallback when a property is missing.
+ * The core theme's values (Excelsior Black), and the fallback when a property is missing.
  *
  * The satellite entries double as the "untouched" marker — see `satColorFor`.
  * They are duplicated in globals.css because CSS cannot import them; the test
  * suite pins the two copies together.
  */
 export const MAP_DEFAULTS: MapPalette = {
-  cctv: '#00e676',
-  satComms: '#00e676',
-  satMilitary: '#ff3d3d',
-  satNavigation: '#448aff',
-  satEarth: '#90ee90',
-  satScience: '#ffd700',
-  satOther: '#00e5ff',
-  flightCivil: '#00e5ff',
-  flightPrivate: '#ffd700',
-  flightGov: '#ff9500',
-  flightMilitary: '#ff0000',
-  flightUnknown: '#546e7a',
+  cctv: '#46c98a',
+  satComms: '#5fc6d8',
+  satMilitary: '#f56560',
+  satNavigation: '#3d9bff',
+  satEarth: '#46c98a',
+  satScience: '#e8ad48',
+  satOther: '#a892e8',
+  flightCivil: '#d4d4d4',
+  flightPrivate: '#e8ad48',
+  flightGov: '#ec8540',
+  flightMilitary: '#f56560',
+  flightUnknown: '#5a5a5a',
 };
 
 export const MAP_PALETTE_KEYS = Object.keys(MAP_DEFAULTS) as MapPaletteKey[];

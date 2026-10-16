@@ -26,10 +26,10 @@ export default function ScmPanel({ data }: ScmPanelProps) {
   const totalRisks = criticalSuppliers.length + congestedPorts.length + riskyChokes.length + marketAlerts.length;
 
   return (
-    <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.7, duration: 0.6 }} className="glass-panel p-3 pointer-events-auto mt-3 border border-[#00BCD4]/30" style={{ background: 'rgba(0, 188, 212, 0.05)' }}>
+    <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.7, duration: 0.6 }} className="glass-panel p-3 pointer-events-auto mt-3 border border-[#E6E6E6]/30" style={{ background: 'rgba(230, 230, 230, 0.05)' }}>
       <button onClick={() => setExpanded(!expanded)} className="flex items-center justify-between w-full mb-2">
         <div className="flex items-center gap-2">
-          <Target className="w-3.5 h-3.5 text-[#00BCD4]" />
+          <Target className="w-3.5 h-3.5 text-[#E6E6E6]" />
           <span className="hud-text text-[11px] text-[var(--text-primary)]">SCM RISK COMMAND</span>
           {totalRisks > 0 && (
             <span className="gotham-tag gotham-tag--critical" style={{ fontSize: '9px', padding: '1px 4px' }}>{totalRisks} ALERTS</span>
@@ -49,12 +49,12 @@ export default function ScmPanel({ data }: ScmPanelProps) {
               {marketAlerts.length > 0 && (
                 <div>
                   <div className="flex items-center gap-1.5 mb-1.5">
-                    <AlertCircle className="w-3 h-3 text-[#FF9500]" />
-                    <span className="text-[10px] font-mono text-[#FF9500] tracking-widest font-bold">MARKET IMPACT ALERTS</span>
+                    <AlertCircle className="w-3 h-3 text-[#EC8540]" />
+                    <span className="text-[10px] font-mono text-[#EC8540] tracking-widest font-bold">MARKET IMPACT ALERTS</span>
                   </div>
                   <div className="space-y-1">
                     {marketAlerts.map((alert: string, i: number) => (
-                      <div key={i} className="px-2 py-1.5 rounded border border-[#FF9500] bg-[#FF9500]/10 text-[#FF9500] text-[10px] font-mono leading-tight shadow-[0_0_8px_rgba(255,149,0,0.15)]">
+                      <div key={i} className="px-2 py-1.5 rounded border border-[#EC8540] bg-[#EC8540]/10 text-[#EC8540] text-[10px] font-mono leading-tight shadow-[0_0_8px_rgba(236,133,64,0.15)]">
                         {alert}
                       </div>
                     ))}
@@ -65,22 +65,22 @@ export default function ScmPanel({ data }: ScmPanelProps) {
               {/* Suppliers */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <AlertTriangle className="w-3 h-3 text-[#FF1744]" />
+                  <AlertTriangle className="w-3 h-3 text-[#F56560]" />
                   <span className="text-[10px] font-mono text-[var(--text-muted)] tracking-widest">CRITICAL SUPPLIERS</span>
                 </div>
                 {criticalSuppliers.length === 0 ? (
-                  <div className="text-[10px] font-mono text-[#00E676] px-2">✓ All monitored Tier 1/2 nodes operational.</div>
+                  <div className="text-[10px] font-mono text-[#46C98A] px-2">✓ All monitored Tier 1/2 nodes operational.</div>
                 ) : (
                   <div className="space-y-1">
                     {criticalSuppliers.map((s: any, i: number) => {
                       const threats = s.active_threats ? JSON.parse(s.active_threats) : [];
                       return (
-                        <div key={i} className="px-2 py-1.5 rounded border border-[#FF1744]/40 bg-[#FF1744]/10">
+                        <div key={i} className="px-2 py-1.5 rounded border border-[#F56560]/40 bg-[#F56560]/10">
                           <div className="flex justify-between items-start mb-1">
-                            <span className="text-[11px] font-mono font-bold text-[#FF1744]">{s.name}</span>
-                            <span className="text-[9px] font-mono text-[#FF1744]/80">{s.city}</span>
+                            <span className="text-[11px] font-mono font-bold text-[#F56560]">{s.name}</span>
+                            <span className="text-[9px] font-mono text-[#F56560]/80">{s.city}</span>
                           </div>
-                          <div className="text-[9px] font-mono text-[#E8E6E0]">{threats.join(' • ')}</div>
+                          <div className="text-[9px] font-mono text-[#F2F2F2]">{threats.join(' • ')}</div>
                         </div>
                       );
                     })}
@@ -91,27 +91,27 @@ export default function ScmPanel({ data }: ScmPanelProps) {
               {/* Ports & Chokepoints */}
               <div>
                 <div className="flex items-center gap-1.5 mb-1.5">
-                  <Anchor className="w-3 h-3 text-[#FF9500]" />
+                  <Anchor className="w-3 h-3 text-[#EC8540]" />
                   <span className="text-[10px] font-mono text-[var(--text-muted)] tracking-widest">CONGESTED NODES</span>
                 </div>
                 {(congestedPorts.length === 0 && riskyChokes.length === 0) ? (
-                  <div className="text-[10px] font-mono text-[#00E676] px-2">✓ Global maritime flow optimal.</div>
+                  <div className="text-[10px] font-mono text-[#46C98A] px-2">✓ Global maritime flow optimal.</div>
                 ) : (
                   <div className="space-y-1">
                     {riskyChokes.map((c: any, i: number) => (
-                      <div key={`c-${i}`} className="px-2 py-1.5 rounded hover:bg-white/5 transition-colors border-l-2" style={{ borderLeftColor: c.risk === 'CRITICAL' ? '#FF1744' : '#FF9500' }}>
+                      <div key={`c-${i}`} className="px-2 py-1.5 rounded hover:bg-white/5 transition-colors border-l-2" style={{ borderLeftColor: c.risk === 'CRITICAL' ? '#F56560' : '#EC8540' }}>
                         <div className="flex justify-between items-center mb-0.5">
-                          <span className="text-[11px] font-mono text-[#FF9500] font-bold">{c.name}</span>
-                          <span className="text-[9px] font-mono font-bold px-1 rounded" style={{ background: c.risk === 'CRITICAL' ? '#FF1744' : '#FF9500', color: '#000' }}>{c.risk}</span>
+                          <span className="text-[11px] font-mono text-[#EC8540] font-bold">{c.name}</span>
+                          <span className="text-[9px] font-mono font-bold px-1 rounded" style={{ background: c.risk === 'CRITICAL' ? '#F56560' : '#EC8540', color: '#000' }}>{c.risk}</span>
                         </div>
                         <div className="text-[9px] font-mono text-[#aaa]">{c.traffic}</div>
                       </div>
                     ))}
                     {congestedPorts.map((p: any, i: number) => (
-                      <div key={`p-${i}`} className="px-2 py-1.5 rounded hover:bg-white/5 transition-colors border-l-2" style={{ borderLeftColor: p.congestion === 'SEVERE' ? '#FF1744' : '#FF9500' }}>
+                      <div key={`p-${i}`} className="px-2 py-1.5 rounded hover:bg-white/5 transition-colors border-l-2" style={{ borderLeftColor: p.congestion === 'SEVERE' ? '#F56560' : '#EC8540' }}>
                         <div className="flex justify-between items-center mb-0.5">
-                          <span className="text-[11px] font-mono text-[#00BCD4]">{p.name}</span>
-                          <span className="text-[9px] font-mono font-bold px-1 rounded" style={{ background: p.congestion === 'SEVERE' ? '#FF1744' : '#FF9500', color: '#000' }}>{p.congestion}</span>
+                          <span className="text-[11px] font-mono text-[#E6E6E6]">{p.name}</span>
+                          <span className="text-[9px] font-mono font-bold px-1 rounded" style={{ background: p.congestion === 'SEVERE' ? '#F56560' : '#EC8540', color: '#000' }}>{p.congestion}</span>
                         </div>
                         <div className="flex justify-between items-center text-[9px] font-mono text-[#aaa]">
                           <span>DWELL: <span className="text-[#fff]">{p.dwell_time}</span></span>

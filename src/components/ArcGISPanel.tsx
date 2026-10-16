@@ -67,16 +67,16 @@ const CATEGORIES = [
 ] as const;
 
 const LAYER_COLORS = [
-  '#FFFFFF', // Gold (default)
-  '#00E5FF', // Cyan
-  '#FF6B6B', // Red
-  '#00E676', // Green
-  '#FF9800', // Orange
-  '#AB47BC', // Purple
-  '#29B6F6', // Blue
-  '#FFEE58', // Yellow
-  '#EC407A', // Pink
-  '#26A69A', // Teal
+  '#FFFFFF', // White (default)
+  '#5FC6D8', // Cyan
+  '#F56560', // Red
+  '#46C98A', // Green
+  '#EC8540', // Orange
+  '#A892E8', // Violet
+  '#3D9BFF', // Blue
+  '#E8AD48', // Amber
+  '#D98BB0', // Rose
+  '#8ED9B3', // Mint
 ];
 
 // Helper to guess geometry type for icon
@@ -515,7 +515,7 @@ export default function ArcGISPanel({
                     {/* Import / Imported badge */}
                     {isImported ? (
                       <span
-                        className="flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-mono font-bold tracking-widest uppercase shadow-[0_0_10px_rgba(0,230,118,0.2)]"
+                        className="flex items-center gap-1.5 px-2 py-1 rounded text-[10px] font-mono font-bold tracking-widest uppercase shadow-[0_0_10px_rgba(70,201,138,0.2)]"
                         style={{
                           color: importedLayer?.color || 'var(--alert-green)',
                           background: `${importedLayer?.color || 'var(--alert-green)'}15`,

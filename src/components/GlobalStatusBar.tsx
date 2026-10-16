@@ -65,7 +65,7 @@ const formatChange = (change: number | undefined) => {
   if (change === undefined) return null;
   const isUp = change >= 0;
   return (
-    <span className={`text-[9px] ${isUp ? 'text-[#00E676]' : 'text-[#FF3D57]'}`}>
+    <span className={`text-[9px] ${isUp ? 'text-[#46C98A]' : 'text-[#F56560]'}`}>
       {isUp ? '▲' : '▼'}{Math.abs(change).toFixed(1)}%
     </span>
   );
@@ -172,8 +172,8 @@ export default function GlobalStatusBar() {
                     onMouseEnter={() => setHoveredQuake(quake)}
                     onMouseLeave={() => setHoveredQuake(null)}
                   >
-                    <span className="text-[#FF5722] text-[9px]">🔴</span>
-                    <span className="text-[#FF5722] font-bold">M{quake.magnitude.toFixed(1)}</span>
+                    <span className="text-[#EC8540] text-[9px]">🔴</span>
+                    <span className="text-[#EC8540] font-bold">M{quake.magnitude.toFixed(1)}</span>
                     <span className="text-white/30 truncate max-w-[140px]">{quake.place}</span>
                   </span>
                 ))}
@@ -188,8 +188,8 @@ export default function GlobalStatusBar() {
 
           {/* Status indicator */}
           <div className="h-full px-3 flex items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-[#00E676] animate-pulse" />
-            <span className="text-[#00E676]/70 text-[9px] tracking-[0.2em]">ONLINE</span>
+            <div className="w-1.5 h-1.5 rounded-full bg-[#46C98A] animate-pulse" />
+            <span className="text-[#46C98A]/70 text-[9px] tracking-[0.2em]">ONLINE</span>
           </div>
         </div>
       </div>
@@ -200,7 +200,7 @@ export default function GlobalStatusBar() {
           <div className="bg-black/90 backdrop-blur-xl border border-white/[0.08] rounded-lg px-4 py-3 text-[11px] font-mono whitespace-nowrap shadow-2xl">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-[11px]">🔴</span>
-              <span className="font-bold text-[#FF5722]">Magnitude {hoveredQuake.magnitude.toFixed(1)}</span>
+              <span className="font-bold text-[#EC8540]">Magnitude {hoveredQuake.magnitude.toFixed(1)}</span>
               <span className="text-white/30 text-[9px] bg-white/5 px-1.5 py-0.5 rounded">USGS</span>
             </div>
             <div className="text-[10px] text-white font-bold mb-2">

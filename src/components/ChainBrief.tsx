@@ -15,7 +15,7 @@ const ACCENT = '#F7931A';
 const AUTO_REFRESH_MS = 15 * 60_000;
 
 const SEV_COLOR: Record<string, string> = {
-  critical: '#FF1744', high: '#FF3D3D', medium: '#FF9500', low: '#FFFFFF', info: '#00E676',
+  critical: '#F56560', high: '#EC8540', medium: '#E8AD48', low: '#FFFFFF', info: '#46C98A',
 };
 
 const usd = (n: number | null | undefined) => {
@@ -138,9 +138,9 @@ function ChainBriefInner() {
         <>
           <div className="grid grid-cols-3 gap-1.5 mb-2">
             {[
-              { label: 'LOSSES', value: usd(t?.exploit_losses_usd), color: '#FF3D3D' },
-              { label: 'EXPLOITS', value: t?.exploit_count ?? 0, color: '#FF9500' },
-              { label: 'CVES', value: t?.cve_count ?? 0, color: '#E040FB' },
+              { label: 'LOSSES', value: usd(t?.exploit_losses_usd), color: '#F56560' },
+              { label: 'EXPLOITS', value: t?.exploit_count ?? 0, color: '#EC8540' },
+              { label: 'CVES', value: t?.cve_count ?? 0, color: '#A892E8' },
             ].map(c => (
               <div key={c.label} className="rounded border px-2 py-1.5" style={{ borderColor: `${c.color}33`, background: `${c.color}0d` }}>
                 <div className="text-[9px] font-mono text-[var(--text-muted)]">{c.label}</div>
@@ -165,31 +165,31 @@ function ChainBriefInner() {
             </div>
           )}
 
-          <Head title="ON-CHAIN EXPLOITS" icon={Flame} color="#FF3D3D" right={`${brief.exploits.length} shown`} />
+          <Head title="ON-CHAIN EXPLOITS" icon={Flame} color="#F56560" right={`${brief.exploits.length} shown`} />
           {brief.exploits.length === 0 && (
             <div className="text-[10px] font-mono text-[var(--text-muted)] py-1">None in window.</div>
           )}
           {brief.exploits.slice(0, 12).map((e: any, i: number) => (
             <div key={i} className="py-1.5 border-b border-[var(--border-secondary)]/20 last:border-0">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono font-bold text-[#FF3D3D] flex-1 break-all">{e.name}</span>
-                <span className="text-[11px] font-mono font-bold text-[#FF9500]">{usd(e.amount_usd)}</span>
+                <span className="text-[11px] font-mono font-bold text-[#F56560] flex-1 break-all">{e.name}</span>
+                <span className="text-[11px] font-mono font-bold text-[#EC8540]">{usd(e.amount_usd)}</span>
               </div>
               <div className="flex items-center gap-2 text-[10px] font-mono text-[var(--text-muted)] mt-0.5">
                 <span>{String(e.date).slice(0, 10)}</span>
                 <span className="text-[var(--text-secondary)]">{e.chain}</span>
-                {e.bridge_hack && <span className="text-[#E040FB]">BRIDGE</span>}
+                {e.bridge_hack && <span className="text-[#A892E8]">BRIDGE</span>}
               </div>
               <div className="text-[10px] font-mono text-[var(--text-secondary)] leading-snug">{e.technique}</div>
             </div>
           ))}
 
-          <Head title="CRYPTO CVES" icon={Bug} color="#E040FB" right={`${brief.cves.length} shown`} />
+          <Head title="CRYPTO CVES" icon={Bug} color="#A892E8" right={`${brief.cves.length} shown`} />
           {brief.cves.length === 0 && (
             <div className="text-[10px] font-mono text-[var(--text-muted)] py-1">None published in window.</div>
           )}
           {brief.cves.slice(0, 10).map((c: any, i: number) => {
-            const col = SEV_COLOR[String(c.severity || '').toLowerCase()] || '#9B978E';
+            const col = SEV_COLOR[String(c.severity || '').toLowerCase()] || '#B4B4B4';
             return (
               <div key={i} className="py-1.5 border-b border-[var(--border-secondary)]/20 last:border-0">
                 <div className="flex items-center gap-2">

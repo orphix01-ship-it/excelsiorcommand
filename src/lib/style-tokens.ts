@@ -61,6 +61,7 @@ export interface StyleSettings {
 }
 
 export const FONT_UI = [
+  { label: 'EXCELSIOR', value: "'Excelsior Sans', 'Century Gothic', CenturyGothic, 'Avenir Next', Avenir, sans-serif" },
   { label: 'INTER', value: "'Inter', -apple-system, sans-serif" },
   { label: 'MONO', value: "'JetBrains Mono', monospace" },
   { label: 'SYSTEM', value: 'system-ui, -apple-system, sans-serif' },
@@ -68,33 +69,34 @@ export const FONT_UI = [
 ];
 
 export const FONT_MONO = [
+  { label: 'EXCELSIOR', value: "'Excelsior Sans', 'Century Gothic', CenturyGothic, 'Avenir Next', Avenir, sans-serif" },
   { label: 'JETBRAINS', value: "'JetBrains Mono', 'Courier New', monospace" },
   { label: 'COURIER', value: "'Courier New', Courier, monospace" },
   { label: 'CONSOLAS', value: "Consolas, 'SF Mono', Menlo, monospace" },
   { label: 'INTER', value: "'Inter', sans-serif" },
 ];
 
-/** Neutral baseline: also the shape used to enumerate every var we own. */
+/** Neutral baseline (Excelsior Black): also the shape used to enumerate every var we own. */
 export const DEFAULTS: StyleSettings = {
-  accent: '#d4af37',
-  accent2: '#00e5ff',
-  alertRed: '#ff3d3d',
-  alertOrange: '#ff9500',
-  alertGreen: '#00e676',
-  alertBlue: '#448aff',
-  bg: '#04040a',
-  bgPrimary: '#06060c',
-  bgSecondary: '#0c0e1a',
-  bgTertiary: '#101010',
-  panelAlpha: 0.88,
-  borderAlpha: 0.15,
-  textPrimary: '#e8e6e0',
-  textSecondary: '#9b978e',
-  textMuted: '#5c5a54',
-  textHeading: '#f5f0e0',
+  accent: '#ffffff',
+  accent2: '#e6e6e6',
+  alertRed: '#f56560',
+  alertOrange: '#ec8540',
+  alertGreen: '#46c98a',
+  alertBlue: '#3d9bff',
+  bg: '#000000',
+  bgPrimary: '#000000',
+  bgSecondary: '#0a0a0a',
+  bgTertiary: '#0c0c0c',
+  panelAlpha: 0.92,
+  borderAlpha: 0.12,
+  textPrimary: '#f2f2f2',
+  textSecondary: '#b4b4b4',
+  textMuted: '#767676',
+  textHeading: '#ffffff',
   fontUi: FONT_UI[0].value,
   fontMono: FONT_MONO[0].value,
-  glow: 0.3,
+  glow: 0.06,
   tracking: null,
   blur: null,
   radius: 1,
@@ -110,6 +112,7 @@ export type Preset = { label: string; patch: Partial<StyleSettings> };
 
 /** Presets carry a full surface ramp so they don't inherit the old one. */
 export const PRESETS: Preset[] = [
+  { label: 'EXCELSIOR', patch: { accent: '#ffffff', accent2: '#e6e6e6', alertRed: '#f56560', alertOrange: '#ec8540', alertGreen: '#46c98a', alertBlue: '#3d9bff', bg: '#000000', bgPrimary: '#000000', bgSecondary: '#0a0a0a', bgTertiary: '#0c0c0c', textPrimary: '#f2f2f2', textSecondary: '#b4b4b4', textMuted: '#767676', textHeading: '#ffffff', glow: 0.06, scanlines: 0 } },
   { label: 'HORUS', patch: { accent: '#d4af37', accent2: '#00e5ff', bg: '#04040a', bgPrimary: '#06060c', bgSecondary: '#0c0e1a', bgTertiary: '#101010', textPrimary: '#e8e6e0', textSecondary: '#9b978e', textMuted: '#5c5a54', textHeading: '#f5f0e0', glow: 0.3, scanlines: 0 } },
   { label: 'PHANTOM', patch: { accent: '#b388ff', accent2: '#7c4dff', bg: '#05000f', bgPrimary: '#08001a', bgSecondary: '#0d0025', bgTertiary: '#140033', textPrimary: '#e1bee7', textSecondary: '#9575cd', textMuted: '#6a4c93', textHeading: '#b388ff', glow: 0.35, scanlines: 0 } },
   { label: 'TERMINAL', patch: { accent: '#00ff9c', accent2: '#00b36b', bg: '#000a06', bgPrimary: '#001410', bgSecondary: '#00201a', bgTertiary: '#002d24', textPrimary: '#c8ffe4', textSecondary: '#5fbf95', textMuted: '#2e6b52', textHeading: '#7dffc4', glow: 0.4, scanlines: 0.05 } },
@@ -434,12 +437,44 @@ export function clearSettings() {
   try { localStorage.removeItem(STORAGE_KEY); } catch { /* private mode */ }
 }
 
+/**
+ * The values the previous look (before Excelsior Black) seeded the studio with.
+ * A save is a full snapshot, so anything still at one of these was never chosen
+ * by anyone: it is dropped on load and the current theme shows through. Kept
+ * apart from user choices so that a saved accent of someone's own survives.
+ */
+export const PREVIOUS_DEFAULTS: Record<string, readonly (string | number)[]> = {
+  accent: ['#d4af37'], accent2: ['#00e5ff'],
+  alertRed: ['#ff3d3d'], alertOrange: ['#ff9500'], alertGreen: ['#00e676'], alertBlue: ['#448aff'],
+  bg: ['#04040a'], bgPrimary: ['#050505', '#06060c'], bgSecondary: ['#0c0e1a'], bgTertiary: ['#101010'],
+  panelAlpha: [0.88], borderAlpha: [0.15], glow: [0.3],
+  textPrimary: ['#e8e6e0'], textSecondary: ['#9b978e'], textMuted: ['#5c5a54'], textHeading: ['#f5f0e0'],
+  fontUi: ["'Inter', -apple-system, sans-serif"], fontMono: ["'JetBrains Mono', 'Courier New', monospace"],
+};
+export const PREVIOUS_MAP_DEFAULTS: Record<string, string> = {
+  cctv: '#00e676', satComms: '#00e676', satMilitary: '#ff3d3d', satNavigation: '#448aff', satEarth: '#90ee90', satScience: '#ffd700',
+  satOther: '#00e5ff', flightCivil: '#00e5ff', flightPrivate: '#ffd700', flightGov: '#ff9500', flightMilitary: '#ff0000', flightUnknown: '#546e7a',
+};
+
+/** Drops from a saved snapshot every value still at the previous look's default. */
+export function migrateSaved(input: unknown): Record<string, unknown> {
+  const o = { ...((input ?? {}) as Record<string, unknown>) };
+  const same = (v: unknown, d: string | number) => typeof v === 'string' && typeof d === 'string' ? v.trim().toLowerCase() === d.toLowerCase() : v === d;
+  for (const [k, olds] of Object.entries(PREVIOUS_DEFAULTS)) if (olds.some(d => same(o[k], d))) delete o[k];
+  if (o.map && typeof o.map === 'object') {
+    const m = { ...(o.map as Record<string, unknown>) };
+    for (const [k, d] of Object.entries(PREVIOUS_MAP_DEFAULTS)) if (same(m[k], d)) delete m[k];
+    o.map = m;
+  }
+  return o;
+}
+
 /** Reapply saved customisation on load, before the studio is ever opened. */
 export function loadSavedSettings(): StyleSettings | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return sanitize(JSON.parse(raw), readTheme());
+    return sanitize(migrateSaved(JSON.parse(raw)), readTheme());
   } catch {
     return null;
   }

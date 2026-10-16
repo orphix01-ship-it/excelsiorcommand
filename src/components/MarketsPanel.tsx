@@ -224,7 +224,7 @@ export default function MarketsPanel({ data, spaceWeather }: MarketsPanelProps) 
   const scmBlock = markets.scm_alerts && markets.scm_alerts.length > 0 && (
     <div className="space-y-1">
       {markets.scm_alerts.map((alert: string, i: number) => (
-        <div key={i} className="px-2 py-1.5 rounded border border-[#FF9500] bg-[#FF9500]/10 text-[#FF9500] text-[10px] font-mono leading-tight shadow-[0_0_8px_rgba(255,149,0,0.15)]">
+        <div key={i} className="px-2 py-1.5 rounded border border-[#EC8540] bg-[#EC8540]/10 text-[#EC8540] text-[10px] font-mono leading-tight shadow-[0_0_8px_rgba(236,133,64,0.15)]">
           {alert}
         </div>
       ))}
@@ -309,7 +309,7 @@ export default function MarketsPanel({ data, spaceWeather }: MarketsPanelProps) 
       // `relative` and `fixed` are both position utilities, so listing them
       // together lets CSS order decide the winner rather than the state —
       // which is what stopped the panel going fullscreen.
-      maximized ? 'fixed inset-3 z-[9999] bg-[#0a0a09]/95 backdrop-blur-3xl' : 'relative'
+      maximized ? 'fixed inset-3 z-[9999] bg-[#0a0a0a]/95 backdrop-blur-3xl' : 'relative'
     }`}>
       {/* Header controls sit side by side, not nested — a button inside a
           button is invalid HTML and React fails hydration on it. */}

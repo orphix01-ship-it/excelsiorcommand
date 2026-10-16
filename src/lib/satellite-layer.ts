@@ -230,7 +230,7 @@ export function packOrbit(segment: { lng: number; lat: number; altKm: number }[]
 }
 
 /** Parses "#RRGGBB" (or a bare RRGGBB) into a packed integer. */
-export function parseColor(hex: string | undefined, fallback = 0x00e5ff): number {
+export function parseColor(hex: string | undefined, fallback = 0x5fc6d8): number {
   if (!hex) return fallback;
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   return m ? parseInt(m[1], 16) : fallback;
@@ -271,7 +271,7 @@ export function createSatelliteLayer(id: string): CustomLayerInterface & {
   let orbitProgram: WebGLProgram | null = null;
   let orbitBuffers: { buf: WebGLBuffer; count: number }[] = [];
   let orbitSegments: { lng: number; lat: number; altKm: number }[][] | null = null;
-  let orbitColor = 0x00e5ff;
+  let orbitColor = 0x5fc6d8;
   let orbitDirty = false;
   let selected = -1;
   let vertices: Float32Array<ArrayBuffer> = new Float32Array(0);
