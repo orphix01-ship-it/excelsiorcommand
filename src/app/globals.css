@@ -98,6 +98,14 @@
 /* ═══════════════════════════════════════════════════════════════
    THEME: GHOST PROTOCOL (DEEP VIOLET / PHANTOM OPS)
    ═══════════════════════════════════════════════════════════════ */
+/* The light map: the overlay greys tuned for black land are darkened so
+   civil aircraft and unknown tracks stay visible on off-white. Set by
+   OsirisMap as data-basemap on <body>; Ghost Protocol keeps its own violets. */
+body:not(.theme-ghost)[data-basemap="light"] {
+  --map-flight-civil: #2e2e2e;
+  --map-flight-unknown: #6e6e6e;
+}
+
 body.theme-ghost {
   --gold-rgb: 179, 136, 255;
   --cyan-rgb: 124, 77, 255;

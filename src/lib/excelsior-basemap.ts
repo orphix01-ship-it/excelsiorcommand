@@ -13,25 +13,37 @@
  * Latin ranges it covers. Anything outside them (Cyrillic, CJK, Arabic) still
  * comes from the style's glyph server, as before.
  *
+ * Three looks share that one style, so switching between them is a repaint,
+ * not a reload:
+ *   dark       Excelsior Black — near-black land, black water, borders in
+ *              light greys so a state line reads against the land at a glance
+ *   light      Excelsior White — off-white land, pale grey water, borders in
+ *              near-black: the same hierarchy, inverted
+ *   satellite  imagery under the style's lines and labels — borders in white,
+ *              labels white on a black halo, water and buildings cleared so
+ *              the photograph shows through
+ * Borders are drawn wider than the stock style in every look, and state lines
+ * are solid, so country > state > county reads by weight as well as tone.
+ *
  * `excelsiorBasemapPaint` is pure, so the mapping is tested without a map.
  */
 
 export const EXCELSIOR_BASEMAP = {
   land: '#0b0b0b',
-  landTint: '#0d0d0d',
+  landTint: '#0e0e0e',
   water: '#000000',
-  waterway: '#141414',
-  building: '#121212',
-  border: '#2e2e2e',
-  borderState: '#1d1d1d',
-  borderCounty: '#151515',
+  waterway: '#161616',
+  building: '#141414',
+  border: '#9a9a9a',
+  borderState: '#5e5e5e',
+  borderCounty: '#303030',
   roadCase: '#0b0b0b',
-  roadMinor: '#161616',
-  roadMajor: '#1f1f1f',
-  rail: '#151515',
-  labelCountry: '#8f8f8f',
-  labelContinent: '#767676',
-  labelState: '#5a5a5a',
+  roadMinor: '#1a1a1a',
+  roadMajor: '#262626',
+  rail: '#1c1c1c',
+  labelCountry: '#a3a3a3',
+  labelContinent: '#7a7a7a',
+  labelState: '#6e6e6e',
   labelCityMajor: '#c4c4c4',
   labelCity: '#9a9a9a',
   labelTown: '#8a8a8a',
@@ -40,20 +52,116 @@ export const EXCELSIOR_BASEMAP = {
   labelRoad: '#6b6b6b',
   labelPoi: '#555555',
   halo: '#000000',
+};
+
+export type BasemapPalette = typeof EXCELSIOR_BASEMAP;
+
+/** Excelsior White: the same hierarchy as the black, inverted. */
+export const EXCELSIOR_BASEMAP_LIGHT: BasemapPalette = {
+  land: '#f3f3f1',
+  landTint: '#ececea',
+  water: '#d5d9dc',
+  waterway: '#c4cacf',
+  building: '#e3e3e1',
+  border: '#1f1f1f',
+  borderState: '#555555',
+  borderCounty: '#a6a6a6',
+  roadCase: '#f3f3f1',
+  roadMinor: '#e1e1df',
+  roadMajor: '#cacac8',
+  rail: '#d0d0ce',
+  labelCountry: '#262626',
+  labelContinent: '#4a4a4a',
+  labelState: '#666666',
+  labelCityMajor: '#111111',
+  labelCity: '#333333',
+  labelTown: '#4a4a4a',
+  labelMinor: '#666666',
+  labelWater: '#7a848c',
+  labelRoad: '#777777',
+  labelPoi: '#8a8a8a',
+  halo: '#ffffff',
+};
+
+/**
+ * Over imagery: the photograph is mixed light and dark, so lines are white
+ * at falling strength and every label carries a black halo. Fills the imagery
+ * would otherwise sit under (water, buildings) are cleared.
+ */
+export const EXCELSIOR_BASEMAP_SATELLITE: BasemapPalette = {
+  land: '#000000',
+  landTint: '#000000',
+  water: 'transparent',
+  waterway: 'rgba(255,255,255,0.22)',
+  building: 'transparent',
+  border: 'rgba(255,255,255,0.95)',
+  borderState: 'rgba(255,255,255,0.72)',
+  borderCounty: 'rgba(255,255,255,0.40)',
+  roadCase: 'transparent',
+  roadMinor: 'rgba(255,255,255,0.14)',
+  roadMajor: 'rgba(255,255,255,0.34)',
+  rail: 'rgba(255,255,255,0.18)',
+  labelCountry: '#ffffff',
+  labelContinent: '#e6e6e6',
+  labelState: '#e0e0e0',
+  labelCityMajor: '#ffffff',
+  labelCity: '#f2f2f2',
+  labelTown: '#e6e6e6',
+  labelMinor: '#d6d6d6',
+  labelWater: '#cfd8df',
+  labelRoad: '#d6d6d6',
+  labelPoi: '#cccccc',
+  halo: '#000000',
+};
+
+export type BasemapMode = 'dark' | 'light' | 'satellite';
+
+export const BASEMAP_PALETTES: Record<BasemapMode, BasemapPalette> = {
+  dark: EXCELSIOR_BASEMAP,
+  light: EXCELSIOR_BASEMAP_LIGHT,
+  satellite: EXCELSIOR_BASEMAP_SATELLITE,
+};
+
+/** Whatever the page hands the map, as one of the three looks. */
+export function basemapModeOf(style: string | undefined | null): BasemapMode {
+  return style === 'light' ? 'light' : style === 'dark' || !style ? 'dark' : 'satellite';
+}
+
+/**
+ * Border weights, the same in every look. The stock style draws a state line
+ * at half a pixel and dotted, which is what made them disappear against the
+ * land; these are solid and grow with zoom, country heaviest.
+ */
+export const BORDER_WIDTH = {
+  country: ['interpolate', ['linear'], ['zoom'], 1, 0.7, 4, 1.1, 6, 1.6, 10, 2.2],
+  state: ['interpolate', ['linear'], ['zoom'], 3, 0.5, 5, 0.8, 7, 1.1, 10, 1.5],
+  county: ['interpolate', ['linear'], ['zoom'], 5, 0.4, 8, 0.7, 12, 1],
 } as const;
 
 type Paint = Record<string, unknown>;
 export interface BasemapLayer { id: string; type: string; 'source-layer'?: string; paint?: Paint }
-export interface PaintOp { id: string; prop: string; value: string }
+export interface PaintOp { id: string; prop: string; value: unknown }
 
-const C = EXCELSIOR_BASEMAP;
+type BoundaryKind = 'outline' | 'country' | 'county' | 'state';
 
-function lineColour(l: BasemapLayer): string | null {
+function boundaryKind(l: BasemapLayer): BoundaryKind | null {
+  if ((l['source-layer'] || '') !== 'boundary') return null;
+  if (l.id.includes('country_outline')) return 'outline';
+  if (l.id.includes('country')) return 'country';
+  if (l.id.includes('county')) return 'county';
+  return 'state';
+}
+
+function lineColour(l: BasemapLayer, C: BasemapPalette, mode: BasemapMode): string | null {
   const id = l.id, sl = l['source-layer'] || '';
-  if (sl === 'boundary') {
-    if (id.includes('country_outline')) return C.land;
-    if (id.includes('country')) return C.border;
-    if (id.includes('county')) return C.borderCounty;
+  const kind = boundaryKind(l);
+  if (kind) {
+    /* The outline is an 8px casing under the country line. In the drawn looks
+       it takes the land colour and vanishes; over imagery it would paint a
+       land-coloured band along every border, so it is cleared. */
+    if (kind === 'outline') return mode === 'satellite' ? 'transparent' : C.land;
+    if (kind === 'country') return C.border;
+    if (kind === 'county') return C.borderCounty;
     return C.borderState;
   }
   if (sl === 'waterway') return C.waterway;
@@ -66,7 +174,7 @@ function lineColour(l: BasemapLayer): string | null {
   return null;
 }
 
-function textColour(l: BasemapLayer): string | null {
+function textColour(l: BasemapLayer, C: BasemapPalette): string | null {
   const id = l.id, sl = l['source-layer'] || '';
   if (sl === 'housenumber') return 'transparent';
   if (sl === 'water_name' || sl === 'waterway') return C.labelWater;
@@ -84,10 +192,11 @@ function textColour(l: BasemapLayer): string | null {
   return null;
 }
 
-/** The paint changes that turn the basemap's layers Excelsior Black. Layers it does not recognise are left alone. */
-export function excelsiorBasemapPaint(layers: BasemapLayer[]): PaintOp[] {
+/** The paint changes that give the basemap's layers one of the three looks. Layers it does not recognise are left alone. */
+export function excelsiorBasemapPaint(layers: BasemapLayer[], mode: BasemapMode = 'dark'): PaintOp[] {
+  const C = BASEMAP_PALETTES[mode];
   const ops: PaintOp[] = [];
-  const set = (id: string, prop: string, value: string | null) => { if (value) ops.push({ id, prop, value }); };
+  const set = (id: string, prop: string, value: unknown) => { if (value !== null && value !== undefined) ops.push({ id, prop, value }); };
   for (const l of layers) {
     const sl = l['source-layer'] || '';
     const paint = l.paint || {};
@@ -97,9 +206,16 @@ export function excelsiorBasemapPaint(layers: BasemapLayer[]): PaintOp[] {
       else if (sl === 'building') { set(l.id, 'fill-color', C.building); if ('fill-outline-color' in paint) set(l.id, 'fill-outline-color', C.land); }
       else if (sl === 'landuse' && l.id.includes('residential')) set(l.id, 'fill-color', C.landTint);
       else if (sl === 'landcover' || sl === 'park' || sl === 'landuse') set(l.id, 'fill-color', C.land);
-    } else if (l.type === 'line') set(l.id, 'line-color', lineColour(l));
-    else if (l.type === 'symbol') {
-      const t = textColour(l);
+    } else if (l.type === 'line') {
+      set(l.id, 'line-color', lineColour(l, C, mode));
+      const kind = boundaryKind(l);
+      if (kind && kind !== 'outline') {
+        set(l.id, 'line-width', BORDER_WIDTH[kind]);
+        // Solid state lines; the county dash stays, as the one thing that tells a county from a state at a glance.
+        if (kind === 'state') ops.push({ id: l.id, prop: 'line-dasharray', value: null });
+      }
+    } else if (l.type === 'symbol') {
+      const t = textColour(l, C);
       if (t) { set(l.id, 'text-color', t); set(l.id, 'text-halo-color', t === 'transparent' ? 'transparent' : C.halo); }
       if ('icon-color' in paint) set(l.id, 'icon-color', C.labelCountry);
     }
@@ -140,20 +256,67 @@ export function excelsiorFontFaces(origin: string): Record<string, { url: string
   return Object.fromEntries(LABEL_FONT_NAMES.map(n => [n, files]));
 }
 
+/**
+ * Where the satellite imagery goes in the style: under the first line or label
+ * layer, so borders, roads and names draw on top of the photograph while the
+ * land fills sit beneath it. Water and buildings come later in the style; the
+ * satellite palette clears them.
+ */
+export function satelliteInsertBefore(layers: { id: string; type: string }[]): string | undefined {
+  return layers.find(l => l.type === 'line' || l.type === 'symbol')?.id;
+}
+
 interface PaintableMap {
   getStyle(): { layers?: BasemapLayer[] } | undefined;
   setPaintProperty(id: string, prop: string, value: unknown): unknown;
+  getPaintProperty?: (id: string, prop: string) => unknown;
   setFontFaces?: (faces: Record<string, { url: string; 'unicode-range': string[] }[]>) => unknown;
 }
 
-/** Repaints a loaded map's basemap and hands it the house face for its labels. Returns how many paint changes held. */
-export function applyExcelsiorBasemap(map: PaintableMap, origin?: string): number {
+/** The stock style's own value for every property a look has changed, per map, so 'stock' can put it back. */
+const stockPaint = new WeakMap<object, Map<string, { id: string; prop: string; value: unknown }>>();
+
+/**
+ * Gives a loaded map one of the three looks — or 'stock', the style as CARTO
+ * ships it (what Ghost Protocol draws on in the dark). Remembers the stock
+ * value of everything it changes, so switching back and forth never loses it.
+ * Hands the label font over when `origin` is given. Returns how many paint
+ * changes held.
+ */
+export function applyBasemapMode(map: PaintableMap, mode: BasemapMode | 'stock', origin?: string): number {
+  const layers = map.getStyle()?.layers || [];
+  const ops = mode === 'stock' ? [] : excelsiorBasemapPaint(layers, mode);
+  let saved = stockPaint.get(map);
+  if (!saved) { saved = new Map(); stockPaint.set(map, saved); }
+
+  for (const op of ops) {
+    const key = `${op.id}\u0000${op.prop}`;
+    if (!saved.has(key)) {
+      let value: unknown;
+      try { value = map.getPaintProperty?.(op.id, op.prop); } catch { value = undefined; }
+      saved.set(key, { id: op.id, prop: op.prop, value });
+    }
+  }
+
   let n = 0;
-  for (const op of excelsiorBasemapPaint(map.getStyle()?.layers || [])) {
+  const touched = new Set<string>();
+  for (const op of ops) {
+    touched.add(`${op.id}\u0000${op.prop}`);
     try { map.setPaintProperty(op.id, op.prop, op.value); n++; } catch { /* a layer the style no longer has */ }
   }
+  // Anything an earlier look changed that this one does not goes back to stock.
+  for (const [key, orig] of saved) {
+    if (touched.has(key)) continue;
+    try { map.setPaintProperty(orig.id, orig.prop, orig.value ?? null); } catch { /* gone */ }
+  }
+
   if (origin && typeof map.setFontFaces === 'function') {
     try { map.setFontFaces(excelsiorFontFaces(origin)); } catch (e) { console.warn('[EXCELSIOR] label font not applied:', e instanceof Error ? e.message : e); }
   }
   return n;
+}
+
+/** Repaints a loaded map Excelsior Black and hands it the house face for its labels. Returns how many paint changes held. */
+export function applyExcelsiorBasemap(map: PaintableMap, origin?: string): number {
+  return applyBasemapMode(map, 'dark', origin);
 }

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
-  EXCELSIOR_BASEMAP as C, EXCELSIOR_FONT_RANGES, LABEL_FONT_NAMES,
-  applyExcelsiorBasemap, excelsiorBasemapPaint, excelsiorFontFaces, type BasemapLayer,
+  EXCELSIOR_BASEMAP as C, EXCELSIOR_BASEMAP_LIGHT as L, EXCELSIOR_BASEMAP_SATELLITE as S, EXCELSIOR_FONT_RANGES, LABEL_FONT_NAMES, BORDER_WIDTH,
+  applyBasemapMode, applyExcelsiorBasemap, basemapModeOf, excelsiorBasemapPaint, excelsiorFontFaces, satelliteInsertBefore, type BasemapLayer,
 } from './excelsior-basemap';
 
 /** The Dark Matter style the grid draws on, as kept in public/. */
@@ -52,8 +52,15 @@ describe('excelsiorBasemapPaint', () => {
     expect(excelsiorBasemapPaint([{ id: 'x', type: 'fill', 'source-layer': 'unknown' }, { id: 'y', type: 'raster' }])).toEqual([]);
   });
 
-  it('only ever writes colours', () => {
-    for (const o of ops) expect(o.value, o.id).toMatch(/^(#[0-9a-f]{6}|transparent)$/);
+  it('writes colours, and border weights only on borders', () => {
+    for (const o of ops) {
+      if (o.prop.endsWith('-color')) expect(o.value, o.id).toMatch(/^(#[0-9a-f]{6}|transparent)$/);
+      else if (o.prop === 'line-width') expect(o.id, o.prop).toMatch(/^boundary_(country_inner|state|county)$/);
+      else if (o.prop === 'line-dasharray') expect([o.id, o.value]).toEqual(['boundary_state', null]);
+      else throw new Error(`unexpected ${o.prop} on ${o.id}`);
+    }
+    expect(value('boundary_country_inner', 'line-width')).toEqual(BORDER_WIDTH.country);
+    expect(value('boundary_state', 'line-width')).toEqual(BORDER_WIDTH.state);
   });
 });
 
@@ -90,5 +97,77 @@ describe('label font', () => {
   it('points every label font name at the files served from the grid itself', () => {
     const faces = excelsiorFontFaces('https://grid.example');
     for (const n of LABEL_FONT_NAMES) expect(faces[n].map(f => f.url)).toEqual(['https://grid.example/fonts/excelsior-sans.woff2', 'https://grid.example/fonts/excelsior-sans-ext.woff2']);
+  });
+});
+
+/* WCAG relative luminance and contrast ratio, for "can a border be seen against the land". */
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+describe('the three looks', () => {
+  it('makes borders stand clear of the land in the dark and the light', () => {
+    for (const P of [C, L]) {
+      expect(contrast(P.border, P.land)).toBeGreaterThan(6);
+      expect(contrast(P.borderState, P.land)).toBeGreaterThan(3);
+      expect(contrast(P.borderCounty, P.land)).toBeGreaterThan(1.4);
+      // and keeps the order: country strongest, then state, then county
+      expect(contrast(P.border, P.land)).toBeGreaterThan(contrast(P.borderState, P.land));
+      expect(contrast(P.borderState, P.land)).toBeGreaterThan(contrast(P.borderCounty, P.land));
+    }
+  });
+
+  it('inverts for the light look: pale land, dark lines and labels on a white halo', () => {
+    const light = excelsiorBasemapPaint(layers, 'light');
+    const v = (id: string, prop: string) => light.find(o => o.id === id && o.prop === prop)?.value;
+    expect(lum(L.land)).toBeGreaterThan(0.8);
+    expect(v('background', 'background-color')).toBe(L.land);
+    expect(v('boundary_country_inner', 'line-color')).toBe(L.border);
+    expect(v('place_city_r5', 'text-color')).toBe(L.labelCityMajor);
+    for (const o of light) if (o.prop === 'text-halo-color') expect(o.value, o.id).toMatch(/^(#ffffff|transparent)$/);
+  });
+
+  it('over imagery, clears water, buildings and the border casing, and draws borders in white', () => {
+    const sat = excelsiorBasemapPaint(layers, 'satellite');
+    const v = (id: string, prop: string) => sat.find(o => o.id === id && o.prop === prop)?.value;
+    expect(v('water', 'fill-color')).toBe('transparent');
+    expect(v('boundary_country_outline', 'line-color')).toBe('transparent');
+    expect(v('boundary_country_inner', 'line-color')).toBe(S.border);
+    expect(String(S.border)).toMatch(/^rgba\(255,255,255,/);
+  });
+
+  it('puts the imagery under every line and label, above the land fills', () => {
+    const at = satelliteInsertBefore(layers);
+    expect(at).toBe('waterway');
+    const idx = layers.findIndex(l => l.id === at);
+    expect(layers.slice(0, idx).every(l => l.type === 'background' || l.type === 'fill')).toBe(true);
+    expect(layers.slice(idx).some(l => l.id === 'boundary_state')).toBe(true);
+  });
+
+  it('reads whatever the page passes as one of the three looks', () => {
+    expect(basemapModeOf('dark')).toBe('dark');
+    expect(basemapModeOf('light')).toBe('light');
+    expect(basemapModeOf('satellite')).toBe('satellite');
+    expect(basemapModeOf('https://server.arcgisonline.com/x/{z}/{y}/{x}')).toBe('satellite');
+    expect(basemapModeOf(undefined)).toBe('dark');
+  });
+
+  it('switches looks on a live map and can always go back to the style as shipped', () => {
+    const paint = new Map<string, unknown>([['background\u0000background-color', '#123456'], ['boundary_state\u0000line-dasharray', [1, 2, 3]]]);
+    const map = {
+      getStyle: () => ({ layers }),
+      getPaintProperty: (id: string, prop: string) => paint.get(`${id}\u0000${prop}`),
+      setPaintProperty: (id: string, prop: string, v: unknown) => { paint.set(`${id}\u0000${prop}`, v); },
+    };
+    applyBasemapMode(map, 'light');
+    expect(paint.get('background\u0000background-color')).toBe(L.land);
+    expect(paint.get('boundary_state\u0000line-dasharray')).toBeNull();
+    applyBasemapMode(map, 'dark');
+    expect(paint.get('background\u0000background-color')).toBe(C.land);
+    applyBasemapMode(map, 'stock');
+    expect(paint.get('background\u0000background-color')).toBe('#123456');
+    expect(paint.get('boundary_state\u0000line-dasharray')).toEqual([1, 2, 3]);
   });
 });

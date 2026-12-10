@@ -15,7 +15,7 @@ import LiveNewsPreviews, { type PreviewFeed } from '@/components/LiveNewsPreview
 import { attachTerrain, type TerrainStatus } from '@/lib/map-terrain';
 
 import { applyMapProjection } from '@/lib/map-projection';
-import { applyExcelsiorBasemap } from '@/lib/excelsior-basemap';
+import { applyBasemapMode, basemapModeOf, satelliteInsertBefore } from '@/lib/excelsior-basemap';
 import { feedKind, shownFeedKinds } from '@/lib/camera-kind';
 import { cctvDotPaint, cctvDotStroke, cctvLiveFilter, cctvLivePaint, cctvShownFilter } from '@/lib/camera-layers';
 
@@ -240,6 +240,12 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
     };
   }, [mapReady, demoMode]);
 
+  /* The load handler is created once per map; it reads the look through this
+     ref so a map that loads after the operator switched looks starts in the
+     right one. */
+  const mapStyleRef = useRef(mapStyle);
+  useEffect(() => { mapStyleRef.current = mapStyle; }, [mapStyle]);
+
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     
@@ -297,8 +303,12 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
 
       // Theme colors
       const isGhost = theme === 'ghost';
-      // Excelsior Black: the basemap repainted black-and-white, its labels in the house face.
-      if (!isGhost) applyExcelsiorBasemap(map as unknown as Parameters<typeof applyExcelsiorBasemap>[0], window.location.origin);
+      // The basemap in the chosen look, its labels in the house face. Ghost
+      // Protocol draws on the style as shipped when the look is dark.
+      {
+        const look = basemapModeOf(mapStyleRef.current);
+        applyBasemapMode(map as unknown as Parameters<typeof applyBasemapMode>[0], isGhost && look === 'dark' ? 'stock' : look, window.location.origin);
+      }
       const phantomPurple = '#B388FF';
       const phantomDark = '#1A0040';
       /* The first paint reads the same `--map-*` properties the recolour
@@ -2426,14 +2436,14 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
     }
   }, [mapReady, activeLayers.terrain_3d, theme]);
 
-  // Satellite / Dark style switching
+  // Dark / Light / Satellite: one style, repainted; imagery slid in under the lines and labels.
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
     const map = mapRef.current;
+    const look = basemapModeOf(mapStyle);
 
     try {
-      if (mapStyle !== 'dark') {
-        // Add satellite raster tiles
+      if (look === 'satellite') {
         if (!map.getSource('satellite-tiles')) {
           map.addSource('satellite-tiles', {
             type: 'raster',
@@ -2443,19 +2453,29 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
           });
         }
         if (!map.getLayer('satellite-layer')) {
-          map.addLayer({ id: 'satellite-layer', type: 'raster', source: 'satellite-tiles', paint: { 'raster-opacity': 0.85 } }, 'day-night-fill');
+          /* Under the first line or label of the basemap, so borders and names
+             draw over the photograph (it used to go above the whole basemap,
+             which hid every border and label in satellite view). */
+          const before = satelliteInsertBefore(map.getStyle().layers || []);
+          map.addLayer({ id: 'satellite-layer', type: 'raster', source: 'satellite-tiles', paint: { 'raster-opacity': 0.9 } }, before);
         } else {
           map.setLayoutProperty('satellite-layer', 'visibility', 'visible');
         }
-      } else {
-        if (map.getLayer('satellite-layer')) {
-          map.setLayoutProperty('satellite-layer', 'visibility', 'none');
-        }
+      } else if (map.getLayer('satellite-layer')) {
+        map.setLayoutProperty('satellite-layer', 'visibility', 'none');
       }
+
+      applyBasemapMode(map as unknown as Parameters<typeof applyBasemapMode>[0], theme === 'ghost' && look === 'dark' ? 'stock' : look);
+
+      /* The overlay palette has a few greys tuned for a black map (civil
+         aircraft are near-white). globals.css darkens them under
+         [data-basemap="light"]; the event makes the map re-read them. */
+      document.body.dataset.basemap = look;
+      window.dispatchEvent(new Event(STYLE_EVENT));
     } catch (e) {
-      console.warn('Style switch failed:', e);
+      console.warn('Basemap look switch failed:', e);
     }
-  }, [mapReady, mapStyle]);
+  }, [mapReady, mapStyle, theme]);
 
   // ── DRAWN POLYGONS ──
   useEffect(() => {
