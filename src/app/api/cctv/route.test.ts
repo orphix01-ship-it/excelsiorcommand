@@ -106,4 +106,14 @@ describe('CCTV partial responses', () => {
     const response = await GET(new Request('http://localhost/api/cctv?region=uk'));
     expect((await response.json()).pendingRegions).toEqual(['uk']);
   });
+
+  /* A region whose source throws used to read exactly like one still loading:
+     empty, and listed as pending, forever. */
+  it('says which pending regions failed, and why', async () => {
+    vi.mocked(stealthFetch).mockResolvedValue(new Response('', { status: 403 }));
+    const response = await GET(new Request('http://localhost/api/cctv?region=delaware'));
+    const body = await response.json();
+    expect(body.pendingRegions).toEqual(['delaware']);
+    expect(body.failedRegions).toEqual({ delaware: 'DelDOT HTTP 403' });
+  });
 });

@@ -13,7 +13,7 @@ import { mapKytc } from './kentucky';
 import { mapOhgo, OHGO_URL } from './ohio';
 import { mapTflJamCam } from './tfl';
 import { buildPostBody, loadIbi511Cameras, mapIbi511Grouped, mapIbi511Rows, type Ibi511Source } from './ibi511';
-import { AK511, ID511, NE511, NY511, PE511, WI511, YT511 } from './ibi511-deployments';
+import { AK511, ID511, NE511, PE511, WI511, YT511 } from './ibi511-deployments';
 
 beforeEach(() => { vi.resetAllMocks(); });
 
@@ -232,6 +232,21 @@ describe('IBI 511 — older releases and the new deployments', () => {
     expect(calls).toEqual(['GET https://511.alaska.gov/List/GetData/Cameras', 'POST https://511.alaska.gov/List/GetData/Cameras']);
   });
 
+  /* The row exactly as 511 Yukon served it on 2026-12-10: a modern row with a
+     snapshot and no playlist. */
+  it('loads a snapshot-only deployment from the rows it actually serves', async () => {
+    const row = {
+      DT_RowId: '1', id: 1, roadway: 'S.Klondike Hwy', location: null, county: null, city: null,
+      latLng: { geography: { coordinateSystemId: 4326, wellKnownText: 'POINT (-134.70532 60.17487)' } },
+      images: [{ id: 1, cameraSiteId: 1, imageUrl: '/map/Cctv/1', isVideoAuthRequired: false, videoDisabled: false, disabled: false, blocked: false }],
+    };
+    vi.mocked(stealthFetch).mockResolvedValue(Response.json({ recordsTotal: 1, recordsFiltered: 1, data: [row] }));
+    expect(await loadIbi511Cameras(YT511)).toEqual([{
+      id: 'yt511-1', lat: 60.17487, lng: -134.70532, name: 'S.Klondike Hwy', city: 'Yukon', country: 'Canada',
+      feed_url: 'https://511yukon.ca/map/Cctv/1', source: '511 Yukon',
+    }]);
+  });
+
   it('fails loudly when rows arrive but none can be placed', async () => {
     vi.mocked(stealthFetch).mockResolvedValue(Response.json({ recordsTotal: 1, data: [{ id: 1, images: [] }] }));
     await expect(loadIbi511Cameras(AK)).rejects.toThrow(/none could be placed/);
@@ -244,7 +259,7 @@ describe('IBI 511 — older releases and the new deployments', () => {
   });
 
   it('gives every deployment a distinct prefix and a sane box', () => {
-    const all: Ibi511Source[] = [WI511, NY511, ID511, AK511, NE511, YT511, PE511];
+    const all: Ibi511Source[] = [WI511, ID511, AK511, NE511, YT511, PE511];
     expect(new Set(all.map(d => d.idPrefix)).size).toBe(all.length);
     for (const d of all) {
       expect(d.base).toMatch(/^https:\/\/[a-z0-9.-]+$/);

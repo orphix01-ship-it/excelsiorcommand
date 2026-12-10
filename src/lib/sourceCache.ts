@@ -23,6 +23,35 @@ interface Entry<T> {
 
 const store = new Map<string, Entry<unknown>>();
 
+/**
+ * Why a source's latest fetch failed, kept until it next succeeds.
+ *
+ * A source that throws is otherwise indistinguishable from one still loading:
+ * both come back empty. Keeping the reason lets the catalogue route say which
+ * regions are down and why, instead of reporting them as filling forever.
+ */
+const lastErrors = new Map<string, string>();
+
+/**
+ * A short, public-safe account of an error: the message, plus the network
+ * cause Node hides behind a bare "fetch failed" (a TLS or DNS code is usually
+ * the whole story). Addresses are cut to their host, and the result is capped.
+ */
+export function describeError(e: unknown): string {
+  const err = e as { message?: unknown; cause?: { code?: unknown; message?: unknown } } | null;
+  let text = typeof err?.message === 'string' ? err.message : String(e);
+  const cause = err?.cause;
+  if (cause && (typeof cause.code === 'string' || typeof cause.message === 'string')) {
+    text += `: ${typeof cause.code === 'string' ? cause.code : ''}${typeof cause.code === 'string' && typeof cause.message === 'string' ? ' ' : ''}${typeof cause.message === 'string' ? cause.message : ''}`;
+  }
+  return text.replace(/https?:\/\/([^/\s?#]+)[^\s]*/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+/** The reason the source's latest fetch failed, or undefined if it did not. */
+export function sourceError(key: string): string | undefined {
+  return lastErrors.get(key);
+}
+
 export const DEFAULT_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 /**
@@ -61,6 +90,7 @@ export function cachedSource<T>(
     const inflight = (async () => {
       try {
         const data = await fetcher();
+        lastErrors.delete(key);
         // An empty result is treated as a failed refresh: keep whatever we had.
         if (data.length === 0 && entry?.data.length) {
           store.set(key, { data: entry.data, expiresAt: now + ttlMs, inflight: null });
@@ -69,6 +99,7 @@ export function cachedSource<T>(
         store.set(key, { data, expiresAt: now + ttlMs, inflight: null });
         return data;
       } catch (e) {
+        lastErrors.set(key, describeError(e));
         if (entry?.data.length) {
           console.warn(`[OSIRIS] ${key} refresh failed — serving ${entry.data.length} cached cameras`);
           // Retry sooner than a full TTL, but don't hammer the failing upstream.
@@ -129,4 +160,5 @@ export function seedSource<T>(key: string, data: T[], ttlMs: number = DEFAULT_TT
 /** Test seam — drops all cached indexes. */
 export function clearSourceCache(): void {
   store.clear();
+  lastErrors.clear();
 }

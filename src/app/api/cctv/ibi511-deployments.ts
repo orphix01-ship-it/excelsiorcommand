@@ -16,6 +16,10 @@ import type { CctvCamera } from './types';
  *
  * Ontario and Alberta are on this platform too, but are already read through
  * their public v2 API in the Canada region, so they are not repeated here.
+ *
+ * New York is not here: 511ny.org has moved off this platform, and its list
+ * endpoint now answers with the new site's HTML. Its documented developer API
+ * wants a (free) key.
  */
 
 export const WI511: Ibi511Source = {
@@ -24,14 +28,6 @@ export const WI511: Ibi511Source = {
   source: 'WisDOT 511',
   state: 'Wisconsin',
   bounds: { minLat: 42.4, maxLat: 47.2, minLng: -92.95, maxLng: -86.2 },
-};
-
-export const NY511: Ibi511Source = {
-  base: 'https://511ny.org',
-  idPrefix: 'nysdot',
-  source: '511NY',
-  state: 'New York',
-  bounds: { minLat: 40.45, maxLat: 45.05, minLng: -79.8, maxLng: -71.8 },
 };
 
 export const ID511: Ibi511Source = {
@@ -78,7 +74,6 @@ export const PE511: Ibi511Source = {
 };
 
 export const fetchWisconsinCameras = (): Promise<CctvCamera[]> => loadIbi511Cameras(WI511);
-export const fetchNewYorkCameras = (): Promise<CctvCamera[]> => loadIbi511Cameras(NY511);
 export const fetchIdahoCameras = (): Promise<CctvCamera[]> => loadIbi511Cameras(ID511);
 export const fetchAlaskaCameras = (): Promise<CctvCamera[]> => loadIbi511Cameras(AK511);
 export const fetchNewEnglandCameras = (): Promise<CctvCamera[]> => loadIbi511Cameras(NE511);

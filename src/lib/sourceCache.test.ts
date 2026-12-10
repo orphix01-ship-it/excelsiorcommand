@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { cachedSource, clearSourceCache } from './sourceCache';
+import { cachedSource, clearSourceCache, describeError, sourceError } from './sourceCache';
 
 type Cam = { id: string };
 const cam = (id: string): Cam => ({ id });
@@ -75,5 +75,29 @@ describe('cachedSource', () => {
     const b = cachedSource<Cam>('t7b', async () => [cam('b')]);
     expect(await a()).toEqual([cam('a')]);
     expect(await b()).toEqual([cam('b')]);
+  });
+});
+
+describe('sourceError', () => {
+  it('keeps the reason a fetch failed until the source next succeeds', async () => {
+    let fail = true;
+    const load = cachedSource<Cam>('e1', async () => {
+      if (fail) throw new Error('Idaho 511 HTTP 403');
+      return [cam('a')];
+    }, 0);
+
+    expect(await load()).toEqual([]);
+    expect(sourceError('e1')).toBe('Idaho 511 HTTP 403');
+
+    fail = false;
+    expect(await load()).toEqual([cam('a')]);
+    expect(sourceError('e1')).toBeUndefined();
+  });
+
+  it('names the network cause behind a bare "fetch failed", and keeps only the host of an address', () => {
+    const tls = new TypeError('fetch failed', { cause: Object.assign(new Error('unable to verify the first certificate'), { code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' }) });
+    expect(describeError(tls)).toBe('fetch failed: UNABLE_TO_VERIFY_LEAF_SIGNATURE unable to verify the first certificate');
+    expect(describeError(new Error('bad answer from https://511yukon.ca/List/GetData/Cameras?query=x'))).toBe('bad answer from 511yukon.ca');
+    expect(describeError('x'.repeat(500))).toHaveLength(200);
   });
 });

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { stealthFetch } from '@/lib/stealthFetch';
-import { cachedSource, isStale, peekSource, seedSource } from '@/lib/sourceCache';
+import { cachedSource, isStale, peekSource, seedSource, sourceError } from '@/lib/sourceCache';
 import { buildPayload, clearPayload, getPayload, readSnapshot, writeSnapshot, type Payload, type RegionCameras } from '@/lib/cctv-snapshot';
 import { createPool } from '@/lib/fetch-pool';
 
@@ -54,7 +54,6 @@ import {
   fetchAlaskaCameras,
   fetchIdahoCameras,
   fetchNewEnglandCameras,
-  fetchNewYorkCameras,
   fetchPeiCameras,
   fetchWisconsinCameras,
   fetchYukonCameras,
@@ -513,7 +512,6 @@ const RAW_REGION_FETCHERS: Record<string, RegionFetcher> = {
   'delaware': fetchDelawareCameras,
   'hawaii': fetchHawaiiCameras,
   'wisconsin': fetchWisconsinCameras,
-  'newyork': fetchNewYorkCameras,
   /* Video on the operator's page, and statewide stills. */
   'maryland': fetchMarylandCameras,
   'alabama': fetchAlabamaCameras,
@@ -817,7 +815,6 @@ function getRegionsForBounds(lat: number, lng: number, radius: number): string[]
   if (lat > 38.4 && lat < 39.9 && lng > -75.8 && lng < -75.0) regions.push('delaware');
   if (lat > 37.85 && lat < 39.8 && lng > -79.55 && lng < -74.95) regions.push('maryland');
   if (lat > 42.4 && lat < 47.2 && lng > -92.95 && lng < -86.2) regions.push('wisconsin');
-  if (lat > 40.45 && lat < 45.05 && lng > -79.8 && lng < -71.8) regions.push('newyork');
   if (lat > 42.6 && lat < 47.5 && lng > -73.45 && lng < -66.9) regions.push('newengland');
   if (lat > 30.1 && lat < 35.1 && lng > -88.6 && lng < -84.8) regions.push('alabama');
   if (lat > 36.4 && lat < 39.2 && lng > -89.6 && lng < -81.9) regions.push('kentucky');
@@ -1000,6 +997,14 @@ export async function GET(request: Request) {
     const allCameras: any[] = [];
     const sources: Record<string, number> = {};
     const pendingRegions = collected.pending;
+    /* Of the regions with nothing to show, the ones whose last fetch failed —
+       with the reason — so a region that is down does not read as one still
+       loading. The rest of pendingRegions really is still filling. */
+    const failedRegions: Record<string, string> = {};
+    for (const region of pendingRegions) {
+      const reason = sourceError(`cctv:${region}`);
+      if (reason) failedRegions[region] = reason;
+    }
 
     for (const region of regionsToFetch) {
       for (const cam of collected.cameras[region] ?? []) {
@@ -1029,6 +1034,7 @@ export async function GET(request: Request) {
       sources,
       regions: regionsToFetch,
       pendingRegions,
+      failedRegions,
       timestamp: new Date().toISOString(),
     }, {
       headers: { 'Cache-Control': cacheControl },
