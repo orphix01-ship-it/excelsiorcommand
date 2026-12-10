@@ -39,6 +39,7 @@ import { toShape, queryRing, type DrawMode, type DrawnShape, type DrawProgress, 
 import { selectInPolygon } from '@/lib/aoi';
 import { diffSweep, appendEvents, type WatchBaseline, type WatchEvent } from '@/lib/watch';
 import { STORAGE_KEY, serializeShapes, deserializeShapes, shapesToGeoJSON, downloadFile } from '@/lib/aoi-export';
+import { FEED_KINDS, FEED_LAYER } from '@/lib/camera-kind';
 const TokenPanel = dynamic(() => import('@/components/TokenPanel'));
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -311,6 +312,10 @@ export default function Dashboard() {
     sat_science: false,
     balloons: false,
     cctv: true,
+    /* Which kinds of camera the map shows — see camera-kind.ts. */
+    cctv_video: true,
+    cctv_source: true,
+    cctv_stills: true,
     /* The live preview tiles over the camera dots — see CctvPreviews. */
     cctv_previews: true,
     live_news: true,
@@ -370,6 +375,11 @@ export default function Dashboard() {
       setActiveLayers(prev => {
         const next = { ...prev };
         Object.keys(next).forEach(k => { (next as any)[k] = active.includes(k); });
+        // A link made before the camera kinds could be filtered names none of
+        // them: it meant every camera, so it keeps showing every camera.
+        if (active.includes('cctv') && !FEED_KINDS.some(kind => active.includes(FEED_LAYER[kind]))) {
+          for (const kind of FEED_KINDS) (next as Record<string, boolean>)[FEED_LAYER[kind]] = true;
+        }
         return next;
       });
     }
@@ -1252,7 +1262,8 @@ export default function Dashboard() {
         <span className="flex items-center gap-1" title="Backend connection status">STATUS: <span className={backendStatus === 'connected' ? 'text-[var(--alert-green)]' : 'text-[var(--alert-red)]'}>{backendStatus === 'connected' ? 'LIVE' : backendStatus.toUpperCase()}</span></span>
 
         <span className="hidden lg:inline-flex items-center gap-1" title="Number of active data layers">
-          <span className="text-[var(--text-primary)]">{Object.values(activeLayers).filter(Boolean).length}</span>
+          {/* The camera-kind switches filter the camera layer; they are not layers of their own. */}
+          <span className="text-[var(--text-primary)]">{Object.entries(activeLayers).filter(([key, on]) => on && !FEED_KINDS.some(kind => FEED_LAYER[kind] === key)).length}</span>
           <span className="opacity-60">LAYERS</span>
         </span>
 

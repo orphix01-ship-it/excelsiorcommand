@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, RefreshCw, MapPin, Camera, CameraOff, Maximize2, PlayCircle } from 'lucide-react';
 import Hls from 'hls.js';
+import { feedBadge } from '@/lib/camera-kind';
 import { isHostedOffPlatform, liveFeedAtSource, localEmbed, needsResolution, offPlatformView } from '@/lib/camera-feed';
 
 interface CameraViewerProps {
@@ -342,10 +343,15 @@ export default function CameraViewer({ camera, onClose, onLocate }: CameraViewer
             {/* Live indicator */}
             {!error && !loading && !externalOnly && (
               <div className="absolute top-3 left-3 flex items-center gap-2 bg-black/80 border border-[var(--gold-primary)]/50 px-2 py-1 shadow-[0_0_10px_rgba(0,0,0,0.8)]">
-                <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_#ef4444]" />
-                <span className="text-[9px] font-mono text-white tracking-[0.2em]">
-                  {watchLiveUrl ? 'SNAPSHOT' : streamType === 'jpg' ? 'LIVE SAT-LINK' : 'LIVE FEED'}
-                </span>
+                {/* Only moving pictures are called live; a still says so. */}
+                {(() => {
+                  const badge = feedBadge(resolvedEmbed ? { ...camera, stream_type: 'iframe', stream_url: resolvedEmbed } : camera, { snapshotWithLiveAtSource: !!watchLiveUrl });
+                  const live = badge === 'LIVE VIDEO';
+                  return (<>
+                    <div className={`w-1.5 h-1.5 rounded-full ${live ? 'bg-red-500 animate-pulse' : 'bg-white/50'}`} />
+                    <span className="text-[9px] font-mono text-white tracking-[0.2em]">{badge}</span>
+                  </>);
+                })()}
               </div>
             )}
 

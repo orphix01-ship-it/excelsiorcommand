@@ -16,6 +16,8 @@ import { attachTerrain, type TerrainStatus } from '@/lib/map-terrain';
 
 import { applyMapProjection } from '@/lib/map-projection';
 import { applyExcelsiorBasemap } from '@/lib/excelsior-basemap';
+import { feedKind, shownFeedKinds } from '@/lib/camera-kind';
+import { cctvDotPaint, cctvDotStroke, cctvLiveFilter, cctvLivePaint, cctvShownFilter } from '@/lib/camera-layers';
 
 /** The catalogue fields the satellite layer and its popup actually read. */
 interface SatelliteRow {
@@ -401,12 +403,11 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
         'circle-radius': ['interpolate',['linear'],['zoom'], 1,5, 5,8, 10,14, 14,20],
         'circle-color': '#000000', 'circle-opacity': 0.35, 'circle-blur': 1,
       }});
-      // CCTV — main dot
-      map.addLayer({ id: 'cctv-dots', type: 'circle', source: 'cctv', paint: {
-        'circle-radius': ['interpolate',['linear'],['zoom'], 1,3, 5,5, 10,8, 14,12],
-        'circle-color': cameraColor, 'circle-opacity': 0.9,
-        'circle-stroke-width': 2.5, 'circle-stroke-color': '#000000', 'circle-stroke-opacity': 0.9,
-      }});
+      // CCTV — a ring around every camera whose video plays here, so moving
+      // pictures read apart from stills at a glance (see camera-kind.ts)
+      map.addLayer({ id: 'cctv-live', type: 'circle', source: 'cctv', filter: cctvLiveFilter(['video', 'source', 'still']), paint: cctvLivePaint(cameraColor) });
+      // CCTV — main dot: full for video, lighter for stills, hollow for video kept on the operator's page
+      map.addLayer({ id: 'cctv-dots', type: 'circle', source: 'cctv', paint: cctvDotPaint(cameraColor) });
       // CCTV — labels at zoom 10+
       map.addLayer({ id: 'cctv-label', type: 'symbol', source: 'cctv', minzoom: 10, layout: {
         'text-field': ['get','name'], 'text-size': 9, 'text-font': ['Open Sans Regular'],
@@ -1728,9 +1729,28 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
     useEffect(() => {
       if (!mapReady || !mapRef.current) return;
       const map = mapRef.current;
-      if (map.getLayer('cctv-dots')) map.setPaintProperty('cctv-dots', 'circle-color', palette.cctv);
+      if (map.getLayer('cctv-dots')) {
+        map.setPaintProperty('cctv-dots', 'circle-color', palette.cctv);
+        map.setPaintProperty('cctv-dots', 'circle-stroke-color', cctvDotStroke(palette.cctv));
+      }
+      if (map.getLayer('cctv-live')) {
+        map.setPaintProperty('cctv-live', 'circle-color', palette.cctv);
+        map.setPaintProperty('cctv-live', 'circle-stroke-color', palette.cctv);
+      }
       if (map.getLayer('cctv-label')) map.setPaintProperty('cctv-label', 'text-color', palette.cctv);
     }, [mapReady, palette.cctv]);
+
+    /* Which kinds of camera are shown — video, video on the operator's page,
+       stills — is a filter on the layers, not a rebuild of 23,000 features.
+       The live previews read the rendered dots, so they follow it too. */
+    const camVideo = activeLayers.cctv_video, camSource = activeLayers.cctv_source, camStills = activeLayers.cctv_stills;
+    useEffect(() => {
+      if (!mapReady || !mapRef.current) return;
+      const map = mapRef.current;
+      const kinds = shownFeedKinds({ cctv_video: camVideo, cctv_source: camSource, cctv_stills: camStills });
+      for (const id of ['cctv-glow', 'cctv-dots', 'cctv-label']) if (map.getLayer(id)) map.setFilter(id, cctvShownFilter(kinds));
+      if (map.getLayer('cctv-live')) map.setFilter('cctv-live', cctvLiveFilter(kinds));
+    }, [mapReady, camVideo, camSource, camStills]);
 
   // ── DECOUPLED LAYER RENDERERS (Performance Optimized) ──
 
@@ -2003,7 +2023,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
 
   useEffect(() => {
     if (!mapReady) return;
-    setGeo('cctv', activeLayers.cctv && data.cameras ? data.cameras.map((c: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lng, c.lat] }, properties: { id: c.id, name: c.name, city: c.city, country: c.country, source: c.source, feed_url: c.feed_url, stream_url: c.stream_url, stream_type: c.stream_type, external_url: c.external_url } })) : []);
+    setGeo('cctv', activeLayers.cctv && data.cameras ? data.cameras.map((c: any) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [c.lng, c.lat] }, properties: { id: c.id, name: c.name, city: c.city, country: c.country, source: c.source, feed_url: c.feed_url, stream_url: c.stream_url, stream_type: c.stream_type, external_url: c.external_url, kind: feedKind(c) } })) : []);
   }, [mapReady, data.cameras, activeLayers.cctv, setGeo]);
 
   useEffect(() => {
@@ -2173,7 +2193,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
     setVis(['fl-private'], activeLayers.private);
     setVis(['fl-jets'], activeLayers.jets);
     setVis(['fl-military'], activeLayers.military);
-    setVis(['cctv-glow','cctv-dots','cctv-label'], activeLayers.cctv);
+    setVis(['cctv-glow','cctv-live','cctv-dots','cctv-label'], activeLayers.cctv);
     setVis(['fires-heat'], activeLayers.fires);
     setVis(['strait-dots','strait-label'], (activeLayers as any).chokepoints);
     setVis(['weather-glow','weather-dots','weather-label'], activeLayers.weather);

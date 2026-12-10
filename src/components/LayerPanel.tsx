@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plane, Satellite, Sun, AlertTriangle, Camera,
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import StyleStudio from './StyleStudio';
 import { TERRAIN_MIN_ZOOM, type TerrainStatus } from '@/lib/map-terrain';
+import { countFeedKinds, type FeedKind } from '@/lib/camera-kind';
 
 interface LayerPanelProps {
   data: any;
@@ -38,6 +39,8 @@ interface LayerDef {
   /** Key of the layer this one modifies. Renders indented beneath it, and reads
    *  as inert while that parent is off — it has nothing to act on. */
   parent?: string;
+  /** Counts the cameras of one feed kind (see camera-kind.ts) rather than a whole array. */
+  kindKey?: FeedKind;
 }
 
 interface LayerGroupDef {
@@ -94,6 +97,9 @@ const LAYER_GROUPS: LayerGroupDef[] = [
     icon: Camera,
     layers: [
       { key: 'cctv', label: 'CCTV Cameras', dataKey: 'cameras' },
+      { key: 'cctv_video', label: 'Video', description: 'Live streams and clips that play here', dataKey: 'cameras', kindKey: 'video', parent: 'cctv' },
+      { key: 'cctv_source', label: 'Video on operator page', description: "Plays on the camera operator's own site", dataKey: 'cameras', kindKey: 'source', parent: 'cctv' },
+      { key: 'cctv_stills', label: 'Still images', description: 'Snapshots the source refreshes', dataKey: 'cameras', kindKey: 'still', parent: 'cctv' },
       { key: 'cctv_previews', label: 'Live Previews', dataKey: '', parent: 'cctv' },
       { key: 'live_news', label: 'Live News Feeds', dataKey: 'live_feeds' },
     ],
@@ -262,8 +268,12 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
     layers: g.layers.filter(l => !l.requires || capabilities[l.requires]),
   })).filter(g => g.layers.length > 0);
 
-  const getCount = (dk: string, catKey?: string): number | null => {
+  /* Cameras by feed kind, counted once per catalogue rather than per render. */
+  const cameras = data?.cameras;
+  const kindCounts = useMemo(() => (Array.isArray(cameras) ? countFeedKinds(cameras) : null), [cameras]);
+  const getCount = (dk: string, catKey?: string, kindKey?: FeedKind): number | null => {
     if (!dk) return null;
+    if (kindKey) return kindCounts ? kindCounts[kindKey] : null;
     if (catKey && data.category_counts) {
       return data.category_counts[catKey] || 0;
     }
@@ -290,7 +300,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
             <div className="flex flex-col gap-1">
               {group.layers.map((layer) => {
                 const isLayerActive = activeLayers[layer.key];
-                const count = getCount(layer.dataKey, layer.catKey);
+                const count = getCount(layer.dataKey, layer.catKey, layer.kindKey);
                 const dormant = !!layer.parent && !activeLayers[layer.parent];
                 return (
                   <button
@@ -467,7 +477,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                     <div className="flex flex-col gap-0.5">
                       {group.layers.map((layer) => {
                         const isLayerActive = activeLayers[layer.key];
-                        const count = getCount(layer.dataKey, layer.catKey);
+                        const count = getCount(layer.dataKey, layer.catKey, layer.kindKey);
                         const dormant = !!layer.parent && !activeLayers[layer.parent];
 
                         return (
