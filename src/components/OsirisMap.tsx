@@ -15,7 +15,8 @@ import LiveNewsPreviews, { type PreviewFeed } from '@/components/LiveNewsPreview
 import { attachTerrain, type TerrainStatus } from '@/lib/map-terrain';
 
 import { applyMapProjection } from '@/lib/map-projection';
-import { applyBasemapMode, basemapModeOf, satelliteInsertBefore } from '@/lib/excelsior-basemap';
+import { applyBasemapMode, basemapModeOf, nightPaintFor, satelliteInsertBefore, skyFor } from '@/lib/excelsior-basemap';
+import { nightFeatureCollection } from '@/lib/solar-night';
 import { feedKind, shownFeedKinds } from '@/lib/camera-kind';
 import { cctvDotPaint, cctvDotStroke, cctvLiveFilter, cctvLivePaint, cctvShownFilter } from '@/lib/camera-layers';
 
@@ -84,26 +85,6 @@ interface OsirisMapProps {
   navigating?: boolean;
   /** Corroborated endpoint airports for watched aircraft, keyed by icao24. */
   aircraftAirports?: Record<string, Array<{ icao: string; iata?: string; city?: string; lat: number; lng: number }>>;
-}
-
-function computeSolarTerminator(): [number, number][] {
-  const now = new Date();
-  const dayOfYear = Math.floor((now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000);
-  const declination = -23.44 * Math.cos((2 * Math.PI / 365) * (dayOfYear + 10));
-  const decRad = declination * Math.PI / 180;
-  const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60;
-  const subsolarLng = (12 - utcHours) * 15;
-  const points: [number, number][] = [];
-  for (let lng = -180; lng <= 180; lng += 2) {
-    const lngRad = (lng - subsolarLng) * Math.PI / 180;
-    const lat = Math.atan(-Math.cos(lngRad) / Math.tan(decRad)) * 180 / Math.PI;
-    points.push([lng, lat]);
-  }
-  const darkSide = declination >= 0 ? -90 : 90;
-  points.push([180, darkSide]);
-  points.push([-180, darkSide]);
-  points.push(points[0]);
-  return points;
 }
 
 const EMPTY_FC = { type: 'FeatureCollection' as const, features: [] };
@@ -390,7 +371,14 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
 
 
       // Day/Night
-      map.addLayer({ id: 'day-night-fill', type: 'fill', source: 'day-night', paint: { 'fill-color': isGhost ? '#0D0030' : '#000000', 'fill-opacity': isGhost ? 0.35 : 0.45 }});
+      /* Under the basemap's lines and labels, so night tints the land without
+         dimming a border or a place name; strips meet without antialiasing so
+         no seam shows. The look effect sets its strength per look. */
+      {
+        const night = nightPaintFor(basemapModeOf(mapStyleRef.current), isGhost);
+        map.addLayer({ id: 'day-night-fill', type: 'fill', source: 'day-night', paint: { 'fill-color': night.color, 'fill-opacity': night.opacity, 'fill-antialias': false } },
+          satelliteInsertBefore(map.getStyle().layers || []));
+      }
 
       // Earthquakes — amber threat spectrum
       map.addLayer({ id: 'eq-circles', type: 'circle', source: 'earthquakes', paint: {
@@ -1637,7 +1625,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
       const src = map.getSource('day-night') as any;
       if (!src) return;
       if (!activeLayers.day_night) { src.setData(EMPTY_FC); return; }
-      src.setData({ type: 'FeatureCollection', features: [{ type: 'Feature', geometry: { type: 'Polygon', coordinates: [computeSolarTerminator()] }, properties: {} }] });
+      src.setData(nightFeatureCollection(new Date()));
     };
     update();
     const iv = setInterval(update, 300000); // 5 min (was 1 min — shadow barely moves)
@@ -2324,14 +2312,7 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
         // re-tilts a camera the user has already placed.
         if (configureSky && map.getPitch() < 0.5) map.easeTo({ pitch: 20, duration: 1200 });
         try {
-          if (configureSky) map.setSky({
-            'sky-color': '#000000',
-            'sky-horizon-blend': 0.5,
-            'horizon-color': '#101010',
-            'horizon-fog-blend': 0.3,
-            'fog-color': '#000000',
-            'fog-ground-blend': 0.9,
-          });
+          if (configureSky) map.setSky(skyFor(basemapModeOf(mapStyleRef.current)) as Parameters<typeof map.setSky>[0]);
         } catch (e) { console.warn('[OSIRIS] Suppressed error:', e instanceof Error ? e.message : e); }
       } else {
         if (map.getPitch() > 0.5) map.easeTo({ pitch: 0, duration: 350 });
@@ -2466,6 +2447,18 @@ function OsirisMap({ data, activeLayers, onEntityClick, onMouseCoords, onRightCl
       }
 
       applyBasemapMode(map as unknown as Parameters<typeof applyBasemapMode>[0], theme === 'ghost' && look === 'dark' ? 'stock' : look);
+
+      /* Night stays above the imagery and below every line and label. */
+      if (map.getLayer('day-night-fill')) {
+        const before = satelliteInsertBefore(map.getStyle().layers || []);
+        if (before && before !== 'day-night-fill') map.moveLayer('day-night-fill', before);
+        const night = nightPaintFor(look, theme === 'ghost');
+        map.setPaintProperty('day-night-fill', 'fill-color', night.color);
+        map.setPaintProperty('day-night-fill', 'fill-opacity', night.opacity);
+      }
+      // The soft shadow under each camera dot: a halo on black, a smudge on white.
+      if (map.getLayer('cctv-glow')) map.setPaintProperty('cctv-glow', 'circle-opacity', look === 'light' ? 0.1 : 0.35);
+      if (map.getProjection?.()?.type === 'globe') map.setSky(skyFor(look) as Parameters<typeof map.setSky>[0]);
 
       /* The overlay palette has a few greys tuned for a black map (civil
          aircraft are near-white). globals.css darkens them under

@@ -266,6 +266,44 @@ export function satelliteInsertBefore(layers: { id: string; type: string }[]): s
   return layers.find(l => l.type === 'line' || l.type === 'symbol')?.id;
 }
 
+/**
+ * The globe's sky and fog for each look. Fog is what distant 3D terrain
+ * fades into: black suits the dark map and the imagery; on the light map
+ * distant terrain fades into the light land instead of into black.
+ */
+export function skyFor(look: BasemapMode): Record<string, string | number> {
+  if (look === 'light') {
+    return {
+      'sky-color': '#000000',
+      'sky-horizon-blend': 0.5,
+      'horizon-color': '#e6e6e4',
+      'horizon-fog-blend': 0.3,
+      'fog-color': EXCELSIOR_BASEMAP_LIGHT.land,
+      'fog-ground-blend': 0.9,
+    };
+  }
+  return {
+    'sky-color': '#000000',
+    'sky-horizon-blend': 0.5,
+    'horizon-color': '#101010',
+    'horizon-fog-blend': 0.3,
+    'fog-color': '#000000',
+    'fog-ground-blend': 0.9,
+  };
+}
+
+/**
+ * The night shading for each look. It sits under the basemap's lines and
+ * labels, so it can never hide a border or a name: it only tints the land.
+ * On the light map it is a faint grey — enough to see where night falls,
+ * never a dark patch.
+ */
+export function nightPaintFor(look: BasemapMode, ghost: boolean): { color: string; opacity: number } {
+  if (ghost && look === 'dark') return { color: '#0D0030', opacity: 0.35 };
+  if (look === 'light') return { color: '#000000', opacity: 0.1 };
+  return { color: '#000000', opacity: 0.4 };
+}
+
 interface PaintableMap {
   getStyle(): { layers?: BasemapLayer[] } | undefined;
   setPaintProperty(id: string, prop: string, value: unknown): unknown;

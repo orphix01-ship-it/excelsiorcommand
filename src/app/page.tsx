@@ -1235,7 +1235,7 @@ export default function Dashboard() {
 
         {/* Scale Bar */}
         {!isMobile && (
-          <div className="pl-0.5">
+          <div className="on-map-plate pl-0.5 w-fit">
             <ScaleBar zoom={mapView.zoom} latitude={mapView.latitude} />
           </div>
         )}
@@ -1243,7 +1243,7 @@ export default function Dashboard() {
 
       {/* ── HEADER ── */}
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 2.5 }} className={`absolute top-4 z-[200] pointer-events-none flex flex-col`} style={{ left: isMobile ? '24px' : '64px', right: '24px' }}>
-        <div className="flex items-center gap-3 w-fit">
+        <div className="on-map-plate flex items-center gap-3 w-fit">
           <span className="ex-crest shrink-0 w-8 h-8 md:w-10 md:h-10 transition-colors duration-500" role="img" aria-label="Excelsior" style={{ backgroundColor: '#FFFFFF' }} />
           <div className="flex flex-col items-start gap-0.5">
             <h1 className="text-lg md:text-xl tracking-[0.32em] text-[#FFFFFF]" style={{ fontWeight: 400 }}>EXCELSIOR</h1>
@@ -1254,7 +1254,7 @@ export default function Dashboard() {
 
 
       {/* ── TOP-RIGHT STATUS (desktop) ── */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3 }} className="status-bar-desktop absolute top-4 right-6 z-[200] pointer-events-none flex items-center gap-3 text-[10px] font-mono tracking-widest text-[var(--text-muted)]">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3 }} className="on-map-plate status-bar-desktop absolute top-4 right-6 z-[200] pointer-events-none flex items-center gap-3 text-[10px] font-mono tracking-widest text-[var(--text-muted)]">
 
         <span className="hidden lg:inline-flex items-center gap-1.5">
           <ZuluClock />
@@ -1719,7 +1719,7 @@ export default function Dashboard() {
       {/* ── BOTTOM CURSOR INFO (desktop) ── */}
       {!isMobile && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3, duration: 0.8 }} className="desktop-only absolute bottom-8 z-[200] pointer-events-auto" style={{ left: '72px' }}>
-          <div className="flex items-center gap-5 text-[9px] font-mono tracking-widest text-[var(--text-muted)] opacity-60">
+          <div className="on-map-plate flex items-center gap-5 text-[9px] font-mono tracking-widest text-[var(--text-muted)] opacity-60">
             <div className="flex gap-2 items-center" title="Cursor coordinates (hover over map)">
               <span>CURSOR</span>
               <span ref={coordsDisplayRef} className="text-[var(--gold-primary)] font-bold tabular-nums">—</span>
@@ -1814,7 +1814,9 @@ export default function Dashboard() {
       )}
 
       {/* ── OVERLAYS ── */}
-      <div className="vignette absolute inset-0 pointer-events-none z-[2]" />
+      {/* No fixed vignette: it darkened the outer third of the screen to near
+          black whatever the map showed. An edge vignette is still available,
+          off by default, in the Style Studio. */}
       <div className="crt-scanlines absolute inset-0 pointer-events-none z-[3] opacity-[0.02]" />
       {/* Corner frames — using explicit classes for Tailwind JIT compatibility */}
       {[
@@ -1836,7 +1838,7 @@ export default function Dashboard() {
       <GlobalStatusBar />
 
       {/* Shortcut hint — more visible */}
-      <div className="desktop-only absolute bottom-[26px] right-5 z-[200] pointer-events-none text-[9px] font-mono text-[var(--text-muted)] opacity-50 tracking-widest" title="Press ? to see all keyboard shortcuts">
+      <div className="on-map-plate desktop-only absolute bottom-[26px] right-5 z-[200] pointer-events-none text-[9px] font-mono text-[var(--text-muted)] opacity-50 tracking-widest" title="Press ? to see all keyboard shortcuts">
         Press <span className="text-[var(--gold-primary)] opacity-80">?</span> for shortcuts · <span className="text-[var(--gold-primary)] opacity-80">F</span> fullscreen · <span className="text-[var(--gold-primary)] opacity-80">R</span> reset view
       </div>
 

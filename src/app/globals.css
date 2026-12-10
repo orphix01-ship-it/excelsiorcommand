@@ -105,6 +105,17 @@ body:not(.theme-ghost)[data-basemap="light"] {
   --map-flight-civil: #2e2e2e;
   --map-flight-unknown: #6e6e6e;
 }
+/* Chrome that floats straight on the map (the header, the status line, the
+   cursor readout, the scale) sits on a black plate over the light map, so its
+   white type reads over light land and over the black space around the globe
+   alike. An outline rather than padding, so nothing moves when the look
+   changes. The left rail becomes a solid black strip for the same reason. */
+body:not(.theme-ghost)[data-basemap="light"] .on-map-plate {
+  background: rgba(0, 0, 0, 0.82);
+  outline: 6px solid rgba(0, 0, 0, 0.82);
+  border-radius: 2px;
+}
+body:not(.theme-ghost)[data-basemap="light"] .on-map-rail { background: rgba(0, 0, 0, 0.88) !important; }
 
 body.theme-ghost {
   --gold-rgb: 179, 136, 255;
@@ -373,11 +384,6 @@ html:has(.docs-root) body {
 /* ── CRT Scanlines ── */
 .crt-scanlines {
   background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px);
-}
-
-/* ── Vignette ── */
-.vignette {
-  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.6) 80%, rgba(0,0,0,0.95) 100%);
 }
 
 /* ═══════════════════════════════════════════════════════════════

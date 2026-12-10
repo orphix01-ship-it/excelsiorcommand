@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   EXCELSIOR_BASEMAP as C, EXCELSIOR_BASEMAP_LIGHT as L, EXCELSIOR_BASEMAP_SATELLITE as S, EXCELSIOR_FONT_RANGES, LABEL_FONT_NAMES, BORDER_WIDTH,
-  applyBasemapMode, applyExcelsiorBasemap, basemapModeOf, excelsiorBasemapPaint, excelsiorFontFaces, satelliteInsertBefore, type BasemapLayer,
+  applyBasemapMode, applyExcelsiorBasemap, basemapModeOf, excelsiorBasemapPaint, excelsiorFontFaces, nightPaintFor, satelliteInsertBefore, skyFor, type BasemapLayer,
 } from './excelsior-basemap';
 
 /** The Dark Matter style the grid draws on, as kept in public/. */
@@ -169,5 +169,13 @@ describe('the three looks', () => {
     applyBasemapMode(map, 'stock');
     expect(paint.get('background\u0000background-color')).toBe('#123456');
     expect(paint.get('boundary_state\u0000line-dasharray')).toEqual([1, 2, 3]);
+  });
+
+  it('never lets night or fog darken the light map: a faint tint, and fog that fades into the land', () => {
+    expect(nightPaintFor('light', false)).toEqual({ color: '#000000', opacity: 0.1 });
+    expect(nightPaintFor('dark', false).opacity).toBeGreaterThan(nightPaintFor('light', false).opacity);
+    expect(nightPaintFor('dark', true).color).toBe('#0D0030');
+    expect(skyFor('light')['fog-color']).toBe(L.land);
+    expect(skyFor('dark')['fog-color']).toBe('#000000');
   });
 });
