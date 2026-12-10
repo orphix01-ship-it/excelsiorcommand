@@ -42,6 +42,23 @@ import { fetchFloridaCameras } from './florida';
 import { fetchGeorgiaCameras } from './georgia';
 import { fetchNorthCarolinaCameras } from './northcarolina';
 import { fetchArizonaCameras } from './arizona';
+import { fetchCaltransCameras } from './caltrans';
+import { fetchDelawareCameras } from './delaware';
+import { fetchHawaiiCameras } from './hawaii';
+import { fetchMarylandCameras } from './maryland';
+import { fetchAlabamaCameras } from './alabama';
+import { fetchKentuckyCameras } from './kentucky';
+import { fetchOhioCameras } from './ohio';
+import { mapTflJamCam } from './tfl';
+import {
+  fetchAlaskaCameras,
+  fetchIdahoCameras,
+  fetchNewEnglandCameras,
+  fetchNewYorkCameras,
+  fetchPeiCameras,
+  fetchWisconsinCameras,
+  fetchYukonCameras,
+} from './ibi511-deployments';
 import { fetchTexasCameras } from './texas';
 import { fetchEastAsiaCameras, fetchSeAsiaCameras, fetchWestAsiaCameras } from './opencctv';
 import {
@@ -71,16 +88,7 @@ async function fetchTfLCameras(): Promise<any[]> {
     const res = await stealthFetch('https://api.tfl.gov.uk/Place/Type/JamCam', { signal: AbortSignal.timeout(12000) });
     if (!res.ok) return [];
     const data = await res.json();
-    return (data || []).map((cam: any) => {
-      const imgProp = cam.additionalProperties?.find((p: any) => p.key === 'imageUrl');
-      const camId = cam.id?.replace('JamCams_', '') || '';
-      return {
-        id: `tfl-${cam.id}`, lat: cam.lat, lng: cam.lon,
-        name: cam.commonName || 'London JamCam', city: 'London', country: 'UK',
-        feed_url: imgProp?.value || `https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/${camId}.jpg`,
-        source: 'TfL',
-      };
-    }).filter((c: any) => c.lat && c.lng);
+    return (Array.isArray(data) ? data : []).map(mapTflJamCam).filter(Boolean);
   } catch (e) { return []; }
 }
 
@@ -98,35 +106,7 @@ async function fetchWSDOTCameras(): Promise<any[]> {
   } catch (e) { return []; }
 }
 
-// ── US-WEST: Caltrans California ──
-async function fetchCaltransCameras(): Promise<any[]> {
-  try {
-    const res = await stealthFetch('https://caltrans-gis.dot.ca.gov/arcgis/rest/services/CHhighway/CCTV/FeatureServer/0/query?where=1%3D1&outFields=*&f=json', { signal: AbortSignal.timeout(12000) });
-    if (!res.ok) return [];
-    const data = await res.json();
-    const cams = [];
-    for (const feature of (data?.features || [])) {
-      const p = feature.attributes;
-      const lat = p.latitude;
-      const lng = p.longitude;
-      const url = p.currentImageURL;
-      if (!lat || !lng || !url) continue;
-      cams.push({
-        id: `cal-${p.OBJECTID}`,
-        lat,
-        lng,
-        name: p.locationName || 'Caltrans',
-        city: p.nearbyPlace || p.county || 'California',
-        country: 'US',
-        feed_url: url,
-        source: 'Caltrans'
-      });
-    }
-    return cams;
-  } catch (e) {
-    return [];
-  }
-}
+// ── US-WEST: Caltrans California — see ./caltrans (CWWP2, with live HLS) ──
 
 /**
  * One sub-source of a multi-source region, fetched with a single retry.
@@ -481,7 +461,13 @@ type RegionFetcher = () => Promise<any[]>;
 const RAW_REGION_FETCHERS: Record<string, RegionFetcher> = {
   'middle-east': fetchMiddleEastCameras,
   'uk': fetchTfLCameras,
-  'us-west': async () => { const [w, c] = await Promise.all([fetchWSDOTCameras(), fetchCaltransCameras()]); return [...w, ...c]; },
+  /* Settled, not all: Caltrans failing outright must not take Washington with it. */
+  'us-west': async () => {
+    const [w, c] = await Promise.allSettled([fetchWSDOTCameras(), fetchCaltransCameras()]);
+    const cams = [...(w.status === 'fulfilled' ? w.value : []), ...(c.status === 'fulfilled' ? c.value : [])];
+    if (!cams.length) throw (c.status === 'rejected' ? c.reason : new Error('us-west: no cameras'));
+    return cams;
+  },
   'us-east': fetchUSEastCameras,
   'us-central': fetchUSCentralCameras,
   'canada': fetchCanadaCameras,
@@ -523,6 +509,21 @@ const RAW_REGION_FETCHERS: Record<string, RegionFetcher> = {
   'georgia': fetchGeorgiaCameras,
   'northcarolina': fetchNorthCarolinaCameras,
   'arizona': fetchArizonaCameras,
+  /* Live video first: open HLS from the agency's own edge. */
+  'delaware': fetchDelawareCameras,
+  'hawaii': fetchHawaiiCameras,
+  'wisconsin': fetchWisconsinCameras,
+  'newyork': fetchNewYorkCameras,
+  /* Video on the operator's page, and statewide stills. */
+  'maryland': fetchMarylandCameras,
+  'alabama': fetchAlabamaCameras,
+  'kentucky': fetchKentuckyCameras,
+  'ohio': fetchOhioCameras,
+  'idaho': fetchIdahoCameras,
+  'alaska': fetchAlaskaCameras,
+  'newengland': fetchNewEnglandCameras,
+  'yukon': fetchYukonCameras,
+  'pei': fetchPeiCameras,
   'texas': fetchTexasCameras,
   'eastasia': fetchEastAsiaCameras,
   'seasia': fetchSeAsiaCameras,
@@ -812,9 +813,24 @@ function getRegionsForBounds(lat: number, lng: number, radius: number): string[]
   if (lat > 30.3 && lat < 35.1 && lng > -85.7 && lng < -80.8) regions.push('georgia');
   if (lat > 33.8 && lat < 36.6 && lng > -84.4 && lng < -75.4) regions.push('northcarolina');
   if (lat > 31.3 && lat < 37.1 && lng > -115.0 && lng < -109.0) regions.push('arizona');
+  /* The states the broad boxes cover by latitude but carry none of. */
+  if (lat > 38.4 && lat < 39.9 && lng > -75.8 && lng < -75.0) regions.push('delaware');
+  if (lat > 37.85 && lat < 39.8 && lng > -79.55 && lng < -74.95) regions.push('maryland');
+  if (lat > 42.4 && lat < 47.2 && lng > -92.95 && lng < -86.2) regions.push('wisconsin');
+  if (lat > 40.45 && lat < 45.05 && lng > -79.8 && lng < -71.8) regions.push('newyork');
+  if (lat > 42.6 && lat < 47.5 && lng > -73.45 && lng < -66.9) regions.push('newengland');
+  if (lat > 30.1 && lat < 35.1 && lng > -88.6 && lng < -84.8) regions.push('alabama');
+  if (lat > 36.4 && lat < 39.2 && lng > -89.6 && lng < -81.9) regions.push('kentucky');
+  if (lat > 38.3 && lat < 42.4 && lng > -84.9 && lng < -80.4) regions.push('ohio');
+  if (lat > 41.95 && lat < 49.05 && lng > -117.3 && lng < -111.0) regions.push('idaho');
+  // Off the continental boxes entirely.
+  if (lat > 18.8 && lat < 22.4 && lng > -160.6 && lng < -154.6) regions.push('hawaii');
+  if (lat > 51.0 && lat < 71.5 && lng > -170.0 && lng < -129.9) regions.push('alaska');
   // Canada
   if (lat > 42 && lat < 70 && lng > -141 && lng < -52) regions.push('canada');
   if (lat > 53.3 && lat < 53.8 && lng > -114.0 && lng < -113.2) regions.push('edmonton');
+  if (lat > 59.9 && lat < 69.7 && lng > -141.1 && lng < -123.8) regions.push('yukon');
+  if (lat > 45.9 && lat < 47.1 && lng > -64.5 && lng < -61.9) regions.push('pei');
   // Europe
   const inBulgaria = lat > 41 && lat < 44.5 && lng > 22 && lng < 29.5;
   const inGreece = lat > 34.5 && lat < 41.8 && lng > 19 && lng < 30;

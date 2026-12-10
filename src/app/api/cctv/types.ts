@@ -1,4 +1,5 @@
-export type CctvStreamType = 'jpg' | 'hls' | 'iframe' | 'mjpeg';
+/** `mp4` is a short clip the viewer loops (Quebec 511, TfL JamCams). */
+export type CctvStreamType = 'jpg' | 'hls' | 'iframe' | 'mjpeg' | 'mp4';
 
 export interface CctvCamera {
   id: string;

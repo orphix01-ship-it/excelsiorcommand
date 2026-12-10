@@ -13,6 +13,12 @@ import type { CctvCamera } from './types';
  * Each of those four publishes the same record shape, so the only thing that
  * differs between them is the domain, the bounding box, and the wording of
  * their `location` column — which `cameraLabel` handles for all of them.
+ *
+ * Not every deployment is on the same release. Older ones answer the list
+ * endpoint only to a POST, and return one row per camera *site* with the
+ * site's views as parallel arrays (`groupedIds`, `description1`) and a plain
+ * `latitude`/`longitude` instead of WKT. `fetchPage` falls back to the POST and
+ * `mapIbi511Rows` reads either shape, so a deployment is one config either way.
  */
 
 /** Build the URL-encoded DataTables `query` parameter for a given page. */
@@ -45,7 +51,7 @@ export function parseWkt(wkt?: string | null): { lat: number; lng: number } | nu
 
 /** One row from /List/GetData/Cameras — only the fields we consume. */
 export interface Ibi511Record {
-  id: number;
+  id?: number | string | null;
   roadway?: string | null;
   direction?: string | null;
   location?: string | null;
@@ -62,6 +68,12 @@ export interface Ibi511Record {
     disabled?: boolean;
     videoDisabled?: boolean;
   }> | null;
+  /* The grouped shape older releases return: one row per site. */
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+  groupedIds?: Array<string | number> | null;
+  description1?: Array<string | null> | null;
+  directionDescriptions?: Array<string | null> | null;
 }
 
 /** What separates one state's deployment from another's. */
@@ -74,6 +86,8 @@ export interface Ibi511Source {
   source: string;
   /** Caption of last resort, when a row names neither a city nor a county. */
   state: string;
+  /** Country on the camera card. Defaults to `US`. */
+  country?: string;
   /** Drops mis-geocoded rows — every one of these feeds has a few. */
   bounds: { minLat: number; maxLat: number; minLng: number; maxLng: number };
 }
@@ -148,7 +162,7 @@ function hlsUrl(url?: string | null): string | undefined {
 
 /** Map a raw row to a camera, or null if it should be skipped. */
 export function mapIbi511Record(rec: Ibi511Record, cfg: Ibi511Source): CctvCamera | null {
-  if (!rec || typeof rec.id !== 'number') return null;
+  if (!rec || (typeof rec.id !== 'number' && typeof rec.id !== 'string') || rec.id === '') return null;
 
   const img = rec.images?.[0];
   if (!img || img.blocked || img.disabled) return null;
@@ -178,37 +192,126 @@ export function mapIbi511Record(rec: Ibi511Record, cfg: Ibi511Source): CctvCamer
     lng,
     name: cameraLabel(rec) || `${cfg.source} Camera ${rec.id}`,
     city: cameraCity(rec, cfg.state),
-    country: 'US',
+    country: cfg.country ?? 'US',
     ...(snapshot ? { feed_url: snapshot } : {}),
     ...(video ? { stream_url: video, stream_type: 'hls' as const } : {}),
     source: cfg.source,
   };
 }
 
-async function fetchPage(cfg: Ibi511Source, start: number): Promise<{ rows: Ibi511Record[]; total: number }> {
-  const url = `${cfg.base}/List/GetData/Cameras?query=${buildQuery(start, PAGE_SIZE)}&lang=en`;
-  const res = await stealthFetch(url, {
-    signal: AbortSignal.timeout(15000),
-    headers: { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+function inBounds(lat: number, lng: number, b: Ibi511Source['bounds']): boolean {
+  return lat >= b.minLat && lat <= b.maxLat && lng >= b.minLng && lng <= b.maxLng;
+}
+
+/**
+ * The grouped shape: one row per camera site, each view a snapshot at
+ * `/map/Cctv/{id}`. These releases publish no playlist in the list, so every
+ * view comes up as a still the agency refreshes.
+ */
+export function mapIbi511Grouped(rec: Ibi511Record, cfg: Ibi511Source): CctvCamera[] {
+  const ids = Array.isArray(rec?.groupedIds) ? rec.groupedIds : [];
+  if (!ids.length) return [];
+  const lat = Number(rec.latitude);
+  const lng = Number(rec.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || (lat === 0 && lng === 0)) return [];
+  if (!inBounds(lat, lng, cfg.bounds)) return [];
+
+  const cams: CctvCamera[] = [];
+  ids.forEach((raw, i) => {
+    const id = String(raw ?? '').trim();
+    if (!id || !/^[\w.|-]+$/.test(id)) return;
+    const label = rec.description1?.[i]?.trim();
+    const dir = rec.directionDescriptions?.[i]?.trim();
+    const road = rec.roadway?.trim();
+    const name = label && label !== 'N/A'
+      ? label
+      : [road && road !== 'N/A' ? road : '', dir && dir !== 'N/A' ? dir : ''].filter(Boolean).join(' ');
+    cams.push({
+      id: `${cfg.idPrefix}-${id}`,
+      lat,
+      lng,
+      name: name || `${cfg.source} Camera ${id}`,
+      city: cameraCity(rec, cfg.state),
+      country: cfg.country ?? 'US',
+      feed_url: `${cfg.base}/map/Cctv/${encodeURIComponent(id)}`,
+      source: cfg.source,
+    });
   });
-  if (!res.ok) throw new Error(`${cfg.source} HTTP ${res.status}`);
-  const data = await res.json();
-  return {
-    rows: Array.isArray(data?.data) ? data.data : [],
-    total: Number(data?.recordsTotal) || 0,
-  };
+  return cams;
+}
+
+/** Every camera one row yields, whichever release the deployment runs. */
+export function mapIbi511Rows(rec: Ibi511Record, cfg: Ibi511Source): CctvCamera[] {
+  if (Array.isArray(rec?.images) && rec.images.length) {
+    const cam = mapIbi511Record(rec, cfg);
+    return cam ? [cam] : [];
+  }
+  return mapIbi511Grouped(rec, cfg);
+}
+
+/** A stable key for a row, so a page fetched twice is not counted twice. */
+function rowKey(rec: Ibi511Record): string {
+  if (rec?.id !== undefined && rec.id !== null && rec.id !== '') return `id:${rec.id}`;
+  return `g:${(rec?.groupedIds ?? []).join(',')}@${rec?.latitude},${rec?.longitude}`;
+}
+
+/** The DataTables state as the older releases expect it: a JSON POST body. */
+export function buildPostBody(start: number, length: number): string {
+  return JSON.stringify({
+    draw: 1,
+    columns: [
+      { data: 'sortId', name: 'sortId', searchable: true, orderable: true, search: { value: '', regex: false } },
+      { data: 'roadway', name: 'roadway', searchable: true, orderable: true, search: { value: '', regex: false } },
+      { data: 2, name: '', searchable: false, orderable: false, search: { value: '', regex: false } },
+    ],
+    order: [{ column: 0, dir: 'asc' }, { column: 1, dir: 'asc' }],
+    start,
+    length,
+    search: { value: '', regex: false },
+  });
+}
+
+function readPage(data: unknown): { rows: Ibi511Record[]; total: number } | null {
+  const d = data as { data?: unknown; recordsTotal?: unknown } | null;
+  if (!d || !Array.isArray(d.data)) return null;
+  return { rows: d.data as Ibi511Record[], total: Number(d.recordsTotal) || d.data.length };
+}
+
+async function fetchPage(cfg: Ibi511Source, start: number): Promise<{ rows: Ibi511Record[]; total: number }> {
+  const headers = { 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' };
+  const url = `${cfg.base}/List/GetData/Cameras?query=${buildQuery(start, PAGE_SIZE)}&lang=en`;
+  const res = await stealthFetch(url, { signal: AbortSignal.timeout(15000), headers });
+  if (res.ok) {
+    const page = readPage(await res.json().catch(() => null));
+    if (page) return page;
+  } else if (res.status !== 400 && res.status !== 404 && res.status !== 405) {
+    throw new Error(`${cfg.source} HTTP ${res.status}`);
+  }
+
+  /* The older release: same endpoint, DataTables state as a JSON body. */
+  const post = await stealthFetch(`${cfg.base}/List/GetData/Cameras`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(15000),
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: buildPostBody(start, PAGE_SIZE),
+  });
+  if (!post.ok) throw new Error(`${cfg.source} HTTP ${post.status}`);
+  const page = readPage(await post.json());
+  if (!page) throw new Error(`${cfg.source} returned no rows array`);
+  return page;
 }
 
 /** Every camera one of these deployments publishes, paged and de-duplicated. */
 export async function loadIbi511Cameras(cfg: Ibi511Source): Promise<CctvCamera[]> {
   // The first page also tells us how many there are in total.
   const first = await fetchPage(cfg, 0);
-  const seen = new Map<number, CctvCamera>();
+  const seen = new Map<string, CctvCamera>();
+  const rows = new Set<string>();
 
-  const ingest = (rows: Ibi511Record[]) => {
-    for (const rec of rows) {
-      const cam = mapIbi511Record(rec, cfg);
-      if (cam) seen.set(rec.id, cam);
+  const ingest = (page: Ibi511Record[]) => {
+    for (const rec of page) {
+      rows.add(rowKey(rec));
+      for (const cam of mapIbi511Rows(rec, cfg)) seen.set(cam.id, cam);
     }
   };
   ingest(first.rows);
@@ -241,11 +344,15 @@ export async function loadIbi511Cameras(cfg: Ibi511Source): Promise<CctvCamera[]
      and served that for the next half hour. Throwing hands the decision to
      sourceCache, which keeps the last good index instead — none of these
      feeds drops rows of its own accord, so anything materially short of
-     `recordsTotal` is pages we did not get. */
-  if (first.total > 0 && cams.length < first.total * 0.95) {
-    throw new Error(`${cfg.source} short read: ${cams.length} of ${first.total}`);
+     `recordsTotal` is pages we did not get. Rows are what is counted, not
+     cameras: a grouped row is one site with several views. */
+  if (first.total > 0 && rows.size < first.total * 0.95) {
+    throw new Error(`${cfg.source} short read: ${rows.size} of ${first.total} rows`);
+  }
+  if (first.total > 0 && cams.length === 0) {
+    throw new Error(`${cfg.source}: ${first.total} rows but none could be placed`);
   }
 
-  console.log(`[OSIRIS] ${cfg.source} cameras: ${cams.length} of ${first.total}`);
+  console.log(`[OSIRIS] ${cfg.source} cameras: ${cams.length} from ${rows.size} of ${first.total} rows`);
   return cams;
 }

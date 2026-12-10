@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { gunzipSync } from 'node:zlib';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildPayload, clearPayload, getPayload, readSnapshot, writeSnapshot } from './cctv-snapshot';
@@ -19,6 +19,19 @@ afterEach(async () => {
 });
 
 describe('camera catalogue snapshot', () => {
+  it("writes nothing at all when the snapshot is switched 'off'", async () => {
+    const cwd = process.cwd();
+    process.chdir(directory);
+    try {
+      process.env.OSIRIS_CCTV_SNAPSHOT = 'off';
+      await writeSnapshot({ uk: [{ id: 'a' }] });
+      expect(await readdir(directory)).toEqual([]);
+      expect(await readSnapshot()).toBeNull();
+    } finally {
+      process.chdir(cwd);
+    }
+  });
+
   it('round-trips a catalogue through disk, creating the directory', async () => {
     await writeSnapshot({ uk: [{ id: 'JamCams_1', source: 'TfL' }], japan: [{ id: 'jp-1' }] });
 

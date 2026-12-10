@@ -58,6 +58,10 @@ export async function readSnapshot(): Promise<SnapshotFile | null> {
  * half-written catalogue that the next boot would refuse to parse.
  */
 export async function writeSnapshot(regions: RegionCameras): Promise<void> {
+  /* 'off' means off for writing too. Without this the catalogue was written
+     to a file literally named `off` in the working directory — which is where
+     the stray `off` in the repo root after a test run came from. */
+  if (process.env.OSIRIS_CCTV_SNAPSHOT === 'off') return;
   const path = snapshotPath();
   const payload: SnapshotFile = { version: SNAPSHOT_VERSION, builtAt: Date.now(), regions };
   await mkdir(/*turbopackIgnore: true*/ dirname(path), { recursive: true });
