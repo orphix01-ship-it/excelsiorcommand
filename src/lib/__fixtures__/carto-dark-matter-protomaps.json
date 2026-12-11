@@ -1,0 +1,479 @@
+{
+"_note": "Layer list of CARTO's live Dark Matter style (\"Dark Matter (Protomaps)\", tiles v/20261026-01) as served on 2026-12-10: id, type and source-layer only.",
+"layers": [
+{
+"id": "background",
+"type": "background"
+},
+{
+"id": "landcover",
+"type": "fill",
+"source-layer": "landuse"
+},
+{
+"id": "park_national_park",
+"type": "fill",
+"source-layer": "landuse"
+},
+{
+"id": "park_nature_reserve",
+"type": "fill",
+"source-layer": "landuse"
+},
+{
+"id": "landuse_residential",
+"type": "fill",
+"source-layer": "landuse"
+},
+{
+"id": "landuse",
+"type": "fill",
+"source-layer": "landuse"
+},
+{
+"id": "waterway",
+"type": "line",
+"source-layer": "water"
+},
+{
+"id": "boundary_county",
+"type": "line",
+"source-layer": "boundaries"
+},
+{
+"id": "boundary_state",
+"type": "line",
+"source-layer": "boundaries"
+},
+{
+"id": "water",
+"type": "fill",
+"source-layer": "water"
+},
+{
+"id": "water_shadow",
+"type": "fill",
+"source-layer": "water"
+},
+{
+"id": "aeroway-runway",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "aeroway-taxiway",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_service_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_minor_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_sec_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_pri_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_trunk_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_mot_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_path",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_service_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_minor_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_sec_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_pri_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_trunk_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_mot_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_rail",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "tunnel_rail_dash",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_service_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_minor_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_pri_case_ramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_trunk_case_ramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_mot_case_ramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_sec_case_noramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_pri_case_noramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_trunk_case_noramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_mot_case_noramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_path",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_path_areas",
+"type": "line",
+"source-layer": "landuse"
+},
+{
+"id": "road_service_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_minor_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_pri_fill_ramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_trunk_fill_ramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_mot_fill_ramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_sec_fill_noramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_pri_fill_noramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_trunk_fill_noramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "road_mot_fill_noramp",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "rail",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "rail_dash",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_service_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_minor_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_sec_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_pri_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_trunk_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_mot_case",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_path",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_service_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_minor_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_sec_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_pri_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_trunk_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "bridge_mot_fill",
+"type": "line",
+"source-layer": "roads"
+},
+{
+"id": "building",
+"type": "fill",
+"source-layer": "buildings"
+},
+{
+"id": "building-top",
+"type": "fill",
+"source-layer": "buildings"
+},
+{
+"id": "boundary_country_outline",
+"type": "line",
+"source-layer": "boundaries"
+},
+{
+"id": "boundary_country_inner",
+"type": "line",
+"source-layer": "boundaries"
+},
+{
+"id": "waterway_label",
+"type": "symbol",
+"source-layer": "water"
+},
+{
+"id": "watername_ocean",
+"type": "symbol",
+"source-layer": "water"
+},
+{
+"id": "watername_sea",
+"type": "symbol",
+"source-layer": "water"
+},
+{
+"id": "watername_lake",
+"type": "symbol",
+"source-layer": "water"
+},
+{
+"id": "watername_lake_pois",
+"type": "symbol",
+"source-layer": "pois"
+},
+{
+"id": "watername_lake_line",
+"type": "symbol",
+"source-layer": "water"
+},
+{
+"id": "place_hamlet",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_suburbs",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_villages",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_town",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_country_2",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_country_1",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_state",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_continent",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_city_r6",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_city_r5",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_city_dot_r7",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_city_dot_r4",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_city_dot_r2",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_city_dot_z7",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "place_capital_dot_z7",
+"type": "symbol",
+"source-layer": "places"
+},
+{
+"id": "poi_stadium",
+"type": "symbol",
+"source-layer": "pois"
+},
+{
+"id": "poi_park",
+"type": "symbol",
+"source-layer": "pois"
+},
+{
+"id": "roadname_minor",
+"type": "symbol",
+"source-layer": "roads"
+},
+{
+"id": "roadname_sec",
+"type": "symbol",
+"source-layer": "roads"
+},
+{
+"id": "roadname_pri",
+"type": "symbol",
+"source-layer": "roads"
+},
+{
+"id": "roadname_major",
+"type": "symbol",
+"source-layer": "roads"
+},
+{
+"id": "housenumber",
+"type": "symbol",
+"source-layer": "buildings"
+}
+]
+}

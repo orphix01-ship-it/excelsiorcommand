@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   EXCELSIOR_BASEMAP as C, EXCELSIOR_BASEMAP_LIGHT as L, EXCELSIOR_BASEMAP_SATELLITE as S, EXCELSIOR_FONT_RANGES, LABEL_FONT_NAMES, BORDER_WIDTH,
   applyBasemapMode, applyExcelsiorBasemap, basemapModeOf, excelsiorBasemapPaint, excelsiorFontFaces, nightPaintFor, satelliteInsertBefore, skyFor, type BasemapLayer,
@@ -177,5 +178,35 @@ describe('the three looks', () => {
     expect(nightPaintFor('dark', true).color).toBe('#0D0030');
     expect(skyFor('light')['fog-color']).toBe(L.land);
     expect(skyFor('dark')['fog-color']).toBe('#000000');
+  });
+
+  /* The style CARTO actually serves (Protomaps schema). Every layer must be
+     restyled: the old OpenMapTiles-only matching left all borders, roads and
+     labels at the stock colours in production while these tests passed. */
+  it('restyles every layer of the style CARTO serves today', () => {
+    const live = (JSON.parse(readFileSync(join(__dirname, '__fixtures__/carto-dark-matter-protomaps.json'), 'utf8')) as { layers: BasemapLayer[] }).layers;
+    for (const look of ['dark', 'light', 'satellite'] as const) {
+      const out = excelsiorBasemapPaint(live, look);
+      const has = (id: string, prop: string) => out.some(o => o.id === id && o.prop === prop);
+      for (const l of live) {
+        const prop = l.type === 'background' ? 'background-color' : l.type === 'fill' ? 'fill-color' : l.type === 'line' ? 'line-color' : 'text-color';
+        expect(has(l.id, prop), `${look}: ${l.id} (${l['source-layer'] ?? l.type})`).toBe(true);
+      }
+      const v = (id: string, prop: string) => out.find(o => o.id === id && o.prop === prop)?.value;
+      const P = { dark: C, light: L, satellite: S }[look];
+      expect(v('boundary_state', 'line-color')).toBe(P.borderState);
+      expect(v('boundary_state', 'line-width')).toEqual(BORDER_WIDTH.state);
+      expect(v('boundary_country_inner', 'line-color')).toBe(P.border);
+      expect(v('road_mot_fill_noramp', 'line-color')).toBe(P.roadMajor);
+      expect(v('road_minor_fill', 'line-color')).toBe(P.roadMinor);
+      expect(v('road_mot_case_noramp', 'line-color')).toBe(P.roadCase);
+      expect(v('waterway', 'line-color')).toBe(P.waterway);
+      expect(v('place_city_r5', 'text-color')).toBe(P.labelCityMajor);
+      expect(v('roadname_major', 'text-color')).toBe(P.labelRoad);
+      expect(v('watername_lake_pois', 'text-color')).toBe(P.labelWater);
+      expect(v('housenumber', 'text-color')).toBe('transparent');
+      expect(v('building', 'fill-color')).toBe(P.building);
+    }
+    expect(satelliteInsertBefore(live)).toBe('waterway');
   });
 });

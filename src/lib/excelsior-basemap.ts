@@ -38,9 +38,9 @@ export const EXCELSIOR_BASEMAP = {
   borderState: '#5e5e5e',
   borderCounty: '#303030',
   roadCase: '#0b0b0b',
-  roadMinor: '#1a1a1a',
-  roadMajor: '#262626',
-  rail: '#1c1c1c',
+  roadMinor: '#202020',
+  roadMajor: '#333333',
+  rail: '#242424',
   labelCountry: '#a3a3a3',
   labelContinent: '#7a7a7a',
   labelState: '#6e6e6e',
@@ -67,9 +67,9 @@ export const EXCELSIOR_BASEMAP_LIGHT: BasemapPalette = {
   borderState: '#555555',
   borderCounty: '#a6a6a6',
   roadCase: '#f3f3f1',
-  roadMinor: '#e1e1df',
-  roadMajor: '#cacac8',
-  rail: '#d0d0ce',
+  roadMinor: '#d9d9d6',
+  roadMajor: '#bcbcb9',
+  rail: '#c8c8c5',
   labelCountry: '#262626',
   labelContinent: '#4a4a4a',
   labelState: '#666666',
@@ -142,10 +142,34 @@ type Paint = Record<string, unknown>;
 export interface BasemapLayer { id: string; type: string; 'source-layer'?: string; paint?: Paint }
 export interface PaintOp { id: string; prop: string; value: unknown }
 
+/**
+ * What a layer draws, whichever schema the style uses. CARTO moved Dark
+ * Matter from OpenMapTiles names (boundary, transportation, place, poi,
+ * building, waterway, water_name, housenumber) to Protomaps names
+ * (boundaries, roads, places, pois, buildings, water) without changing the
+ * layer ids — matching on the old names alone left every border, road and
+ * label in production at the stock colours. Both schemas are read here, and
+ * a test runs the live style's layer list through it.
+ */
+type Group = 'boundary' | 'water' | 'road' | 'building' | 'land' | 'place' | 'poi' | 'housenumber';
+
+function groupOf(l: BasemapLayer): Group | null {
+  const id = l.id, sl = l['source-layer'] || '';
+  if (id.includes('housenumber') || sl === 'housenumber') return 'housenumber';
+  if (sl === 'boundary' || sl === 'boundaries') return 'boundary';
+  if (sl === 'water' || sl === 'waterway' || sl === 'water_name' || id.startsWith('water')) return 'water';
+  if (sl === 'transportation' || sl === 'transportation_name' || sl === 'aeroway' || sl === 'roads' || id.startsWith('road')) return 'road';
+  if (sl === 'building' || sl === 'buildings') return 'building';
+  if (sl === 'landcover' || sl === 'landuse' || sl === 'park') return 'land';
+  if (sl === 'place' || sl === 'places') return 'place';
+  if (sl === 'poi' || sl === 'pois') return 'poi';
+  return null;
+}
+
 type BoundaryKind = 'outline' | 'country' | 'county' | 'state';
 
 function boundaryKind(l: BasemapLayer): BoundaryKind | null {
-  if ((l['source-layer'] || '') !== 'boundary') return null;
+  if (groupOf(l) !== 'boundary') return null;
   if (l.id.includes('country_outline')) return 'outline';
   if (l.id.includes('country')) return 'country';
   if (l.id.includes('county')) return 'county';
@@ -153,7 +177,7 @@ function boundaryKind(l: BasemapLayer): BoundaryKind | null {
 }
 
 function lineColour(l: BasemapLayer, C: BasemapPalette, mode: BasemapMode): string | null {
-  const id = l.id, sl = l['source-layer'] || '';
+  const id = l.id, group = groupOf(l);
   const kind = boundaryKind(l);
   if (kind) {
     /* The outline is an 8px casing under the country line. In the drawn looks
@@ -164,8 +188,8 @@ function lineColour(l: BasemapLayer, C: BasemapPalette, mode: BasemapMode): stri
     if (kind === 'county') return C.borderCounty;
     return C.borderState;
   }
-  if (sl === 'waterway') return C.waterway;
-  if (sl === 'transportation' || sl === 'aeroway') {
+  if (group === 'water') return C.waterway;
+  if (group === 'road') {
     if (id.includes('rail')) return C.rail;
     if (id.includes('_case')) return C.roadCase;
     if (/(^|_)(mot|trunk|pri)(_|$)/.test(id)) return C.roadMajor;
@@ -175,12 +199,12 @@ function lineColour(l: BasemapLayer, C: BasemapPalette, mode: BasemapMode): stri
 }
 
 function textColour(l: BasemapLayer, C: BasemapPalette): string | null {
-  const id = l.id, sl = l['source-layer'] || '';
-  if (sl === 'housenumber') return 'transparent';
-  if (sl === 'water_name' || sl === 'waterway') return C.labelWater;
-  if (sl === 'transportation_name') return C.labelRoad;
-  if (sl === 'poi') return C.labelPoi;
-  if (sl === 'place') {
+  const id = l.id, group = groupOf(l);
+  if (group === 'housenumber') return 'transparent';
+  if (group === 'water') return C.labelWater;
+  if (group === 'road') return C.labelRoad;
+  if (group === 'poi') return C.labelPoi;
+  if (group === 'place') {
     if (id.includes('country')) return C.labelCountry;
     if (id.includes('continent')) return C.labelContinent;
     if (id.includes('state')) return C.labelState;
@@ -198,14 +222,14 @@ export function excelsiorBasemapPaint(layers: BasemapLayer[], mode: BasemapMode 
   const ops: PaintOp[] = [];
   const set = (id: string, prop: string, value: unknown) => { if (value !== null && value !== undefined) ops.push({ id, prop, value }); };
   for (const l of layers) {
-    const sl = l['source-layer'] || '';
+    const group = groupOf(l);
     const paint = l.paint || {};
     if (l.type === 'background') set(l.id, 'background-color', C.land);
     else if (l.type === 'fill') {
-      if (sl === 'water') set(l.id, 'fill-color', l.id.includes('shadow') ? 'transparent' : C.water);
-      else if (sl === 'building') { set(l.id, 'fill-color', C.building); if ('fill-outline-color' in paint) set(l.id, 'fill-outline-color', C.land); }
-      else if (sl === 'landuse' && l.id.includes('residential')) set(l.id, 'fill-color', C.landTint);
-      else if (sl === 'landcover' || sl === 'park' || sl === 'landuse') set(l.id, 'fill-color', C.land);
+      if (group === 'water') set(l.id, 'fill-color', l.id.includes('shadow') ? 'transparent' : C.water);
+      else if (group === 'building') { set(l.id, 'fill-color', C.building); if ('fill-outline-color' in paint) set(l.id, 'fill-outline-color', C.land); }
+      else if (group === 'land' && l.id.includes('residential')) set(l.id, 'fill-color', C.landTint);
+      else if (group === 'land') set(l.id, 'fill-color', C.land);
     } else if (l.type === 'line') {
       set(l.id, 'line-color', lineColour(l, C, mode));
       const kind = boundaryKind(l);

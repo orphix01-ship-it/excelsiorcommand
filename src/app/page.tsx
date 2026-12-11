@@ -40,6 +40,7 @@ import { selectInPolygon } from '@/lib/aoi';
 import { diffSweep, appendEvents, type WatchBaseline, type WatchEvent } from '@/lib/watch';
 import { STORAGE_KEY, serializeShapes, deserializeShapes, shapesToGeoJSON, downloadFile } from '@/lib/aoi-export';
 import { FEED_KINDS, FEED_LAYER } from '@/lib/camera-kind';
+import { THEME_SUPPORTED_MESSAGE, embedParentOrigin, isEmbedParent, lookForTheme, themeFromMessage, themeFromQuery } from '@/lib/embed-theme';
 const TokenPanel = dynamic(() => import('@/components/TokenPanel'));
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -361,6 +362,32 @@ export default function Dashboard() {
   useEffect(() => {
     const splashTimer = setTimeout(() => setShowSplash(false), 2500);
     return () => clearTimeout(splashTimer);
+  }, []);
+
+  /* Inside COMMAND: take its light or dark theme as the map's own look, and
+     tell it so — COMMAND then stops showing the frame through a CSS inversion,
+     which washed land and water to the same grey. See src/lib/embed-theme.ts. */
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const initial = themeFromQuery(window.location.search);
+    if (initial) setMapStyle(prev => lookForTheme(prev, initial));
+
+    const framed = window.parent !== window;
+    const announce = (origin: string | null) => {
+      if (!framed || !origin) return;
+      try { window.parent.postMessage(THEME_SUPPORTED_MESSAGE, origin); } catch { /* parent gone */ }
+    };
+    announce(embedParentOrigin(window));
+
+    const onMessage = (e: MessageEvent) => {
+      if (!framed || e.source !== window.parent || !isEmbedParent(e.origin)) return;
+      const theme = themeFromMessage(e.data);
+      if (!theme) return;
+      setMapStyle(prev => lookForTheme(prev, theme));
+      announce(e.origin);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
   }, []);
 
   // On mount: geolocate by IP and fly to user's city (after splash/map init)
